@@ -1,0 +1,103 @@
+/* Global base — sits on top of the design-system tokens. */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--surface-page);
+  min-height: 100vh;
+}
+
+#root { min-height: 100vh; }
+
+h1, h2, h3, h4, p, figure, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-display);
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+img, svg { display: block; max-width: 100%; }
+
+/* Focus: 3px green ring, always visible. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+::selection { background: var(--accent-soft); color: var(--ink-900); }
+
+/* ---- Shared type helpers ---------------------------------------------- */
+
+.money {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.eyebrow {
+  font: 600 var(--text-xs) / 1.2 var(--font-body);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.eyebrow--on-brand { color: var(--lime-400); }
+
+.page-title {
+  font: var(--weight-display) 32px var(--font-display);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  color: var(--text-body);
+}
+
+.page-subtitle {
+  font: var(--weight-body) var(--text-md) var(--font-body);
+  color: var(--text-secondary);
+  margin-top: var(--space-1);
+}
+
+.section-title { font: 600 17px var(--font-body); color: var(--text-body); }
+
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Wordmark --------------------------------------------------------- */
+/* No logo exists — the wordmark is type-only: Bricolage Grotesque 700,
+   tight tracking, lowercase. */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--green-800);
+  text-decoration: none;
+  display: inline-block;
+}
+.wordmark--on-brand { color: var(--text-on-brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

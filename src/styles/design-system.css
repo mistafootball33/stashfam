@@ -1,0 +1,71 @@
+/* =======================================================================
+   /design-system — specimen page used to check the primitives against
+   design_reference/components/**.card.html
+   ======================================================================= */
+
+.ds-page {
+  min-height: 100vh;
+  background: var(--surface-page);
+  padding: 40px 24px 80px;
+}
+
+.ds-inner { max-width: var(--container-max); margin: 0 auto; }
+
+.ds-header { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+
+.ds-section { margin-top: 40px; }
+
+.ds-section__title {
+  font: 700 22px var(--font-display);
+  letter-spacing: var(--tracking-display);
+  margin-bottom: 6px;
+}
+
+.ds-section__note { font: 400 14px var(--font-body); color: var(--text-secondary); margin-bottom: 16px; }
+
+.ds-specimen {
+  background: var(--white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px 24px;
+}
+
+.ds-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ds-row + .ds-row { margin-top: 16px; }
+
+.ds-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ds-forms-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  align-items: start;
+}
+.ds-stack { display: flex; flex-direction: column; gap: 16px; }
+
+.ds-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+}
+
+.ds-swatch { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-subtle); }
+.ds-swatch__chip { height: 56px; }
+.ds-swatch__meta { padding: 8px 10px; background: var(--white); }
+.ds-swatch__name { font: 500 12.5px var(--font-body); color: var(--ink-900); }
+.ds-swatch__token { font: 400 11.5px var(--font-mono); color: var(--text-muted); }
+
+.ds-type-row { padding: 12px 0; border-top: 1px solid var(--border-subtle); }
+.ds-type-row:first-child { border-top: none; }
+.ds-type-row__meta { font: 400 12px var(--font-mono); color: var(--text-muted); margin-top: 4px; }
+
+.ds-hover-hint {
+  font: 500 13px var(--font-body);
+  border-bottom: 1px dashed var(--ink-300);
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .ds-grid-2,
+  .ds-forms-grid { grid-template-columns: 1fr; }
+}

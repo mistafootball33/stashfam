@@ -1,0 +1,186 @@
+import { Printer } from 'lucide-react';
+import { Button, Card, GoalMeter } from '../../components';
+import { STROKE } from '../../components/icons';
+import { monthLabel } from '../../lib/dates';
+import { formatMoney, formatMoneyShort, formatSigned, percentOf } from '../../lib/money';
+import {
+  familyStash,
+  incomeThisMonth,
+  kidStashTotal,
+  savedThisMonth,
+  spendingByCategory,
+  spentThisMonth,
+  stashChangeThisMonth,
+} from '../../lib/selectors';
+import { useStashfam } from '../../state/StashfamProvider';
+
+export function Report() {
+  const { family, accounts, goals, transactions, monthKey, currentMove } = useStashfam();
+  if (!family) return null;
+
+  const stash = familyStash(accounts);
+  const change = stashChangeThisMonth(transactions, monthKey);
+  const spent = spentThisMonth(transactions, monthKey);
+  const income = incomeThisMonth(transactions, monthKey);
+  const saved = savedThisMonth(transactions, monthKey);
+  const kidTotal = kidStashTotal(accounts);
+
+  const byCategory = spendingByCategory(transactions, monthKey);
+  const categories = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+  const largest = categories[0]?.[1] ?? 0;
+
+  return (
+    <div className="report">
+      <div className="page-head no-print" style={{ marginBottom: 20 }}>
+        <div className="page-head__text">
+          <h1 className="page-title">Reports</h1>
+          <p className="page-subtitle">
+            Your {monthLabel()} summary. Print it or save it as a PDF from the print dialog.
+          </p>
+        </div>
+        <Button
+          icon={<Printer size={18} strokeWidth={STROKE} aria-hidden="true" />}
+          onClick={() => window.print()}
+        >
+          Print or save as PDF
+        </Button>
+      </div>
+
+      <header className="report__header">
+        <div>
+          <div className="report__wordmark">stashfam</div>
+          <div className="report__title">The {family.name} family — {monthLabel()}</div>
+          <div className="report__meta">
+            Monthly summary · {family.plan} plan · every figure below is exact.
+          </div>
+        </div>
+        <div className="report__header-figure">
+          <div className="report__header-label">Family stash</div>
+          <div className="report__header-value money">{formatMoney(stash)}</div>
+        </div>
+      </header>
+
+      <section className="report__section">
+        <h2 className="report__section-title">The month at a glance</h2>
+        <div className="report__figures">
+          <Card>
+            <div className="stat__label">Money in</div>
+            <div className="stat__value">{formatMoney(income)}</div>
+            <div className="stat__note">Deposits and income</div>
+          </Card>
+          <Card>
+            <div className="stat__label">Money out</div>
+            <div className="stat__value">{formatMoney(spent)}</div>
+            <div className="stat__note">
+              {family.monthlyBudget > 0
+                ? `of ${formatMoneyShort(family.monthlyBudget)} budget`
+                : 'No budget set'}
+            </div>
+          </Card>
+          <Card>
+            <div className="stat__label">Stash change</div>
+            <div className="stat__value">{formatSigned(change)}</div>
+            <div className="stat__note">{formatMoney(saved)} of it went into goals</div>
+          </Card>
+        </div>
+      </section>
+
+      <section className="report__section">
+        <h2 className="report__section-title">Goal progress</h2>
+        <Card padding={24}>
+          {goals.length ? (
+            <div className="goal-list" style={{ marginTop: 0 }}>
+              {goals.map((g) => (
+                <GoalMeter
+                  key={g.id}
+                  label={g.label}
+                  owner={g.owner}
+                  current={g.current}
+                  target={g.target}
+                  tone={g.tone}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="page-subtitle">No goals on the books this month.</p>
+          )}
+        </Card>
+      </section>
+
+      <section className="report__section">
+        <h2 className="report__section-title">Spending by category</h2>
+        <Card padding={24}>
+          {categories.length ? (
+            categories.map(([name, amount]) => {
+              const plan = family.categoryPlan?.[name];
+              const over = plan !== undefined && amount > plan;
+              const onPlan = plan !== undefined && amount === plan;
+              return (
+                <div className="cat-row" key={name}>
+                  <div className="cat-row__head">
+                    <span className="cat-row__name">{name}</span>
+                    <span className="cat-row__amount money">{formatMoney(amount)}</span>
+                  </div>
+                  <div className="cat-row__track">
+                    <div
+                      className={over ? 'cat-row__fill cat-row__fill--over' : 'cat-row__fill'}
+                      style={{ width: `${largest ? Math.round((amount / largest) * 100) : 0}%` }}
+                    />
+                  </div>
+                  <div className="cat-row__note">
+                    {plan === undefined
+                      ? `${percentOf(amount, spent)}% of the month's spending`
+                      : onPlan
+                        ? `Exactly on the ${formatMoneyShort(plan)} plan`
+                        : over
+                          ? `${formatMoney(amount - plan)} over the ${formatMoneyShort(plan)} plan`
+                          : `${formatMoney(plan - amount)} under the ${formatMoneyShort(plan)} plan`}
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <p className="page-subtitle">No spending recorded this month.</p>
+          )}
+        </Card>
+      </section>
+
+      <section className="report__section">
+        <h2 className="report__section-title">Kids</h2>
+        <Card padding={24}>
+          <div className="row row--between">
+            <span className="member-row__name">Kids' stashes</span>
+            <span className="member-row__amount money">{formatMoney(kidTotal)}</span>
+          </div>
+          <p className="page-subtitle">
+            Kids see only their own stash and goal. Nothing on this page is visible to them.
+          </p>
+        </Card>
+      </section>
+
+      {currentMove && (
+        <section className="report__section">
+          <h2 className="report__section-title">Your move this month</h2>
+          <Card padding={24}>
+            <div className="member-row__name">{currentMove.headline}</div>
+            <p className="page-subtitle">{currentMove.detail}</p>
+            <p className="page-subtitle">
+              Status:{' '}
+              {currentMove.status === 'accepted'
+                ? 'made'
+                : currentMove.status === 'dismissed'
+                  ? 'skipped'
+                  : 'still open'}
+              .
+            </p>
+          </Card>
+        </section>
+      )}
+
+      <p className="report__footnote">
+        Prepared by Stashfam for the {family.name} family. Figures cover {monthLabel()} and are exact as of the
+        moment this report was generated.
+      </p>
+    </div>
+  );
+}
