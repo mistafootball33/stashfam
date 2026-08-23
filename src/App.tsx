@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { AppShell } from './routes/app/AppShell';
+import { Budget } from './routes/app/Budget';
 import { Dashboard } from './routes/app/Dashboard';
 import { Family } from './routes/app/Family';
 import { Goals } from './routes/app/Goals';
@@ -58,6 +59,14 @@ export default function App() {
           element={
             <ParentOnly>
               <Goals />
+            </ParentOnly>
+          }
+        />
+        <Route
+          path="budget"
+          element={
+            <ParentOnly>
+              <Budget />
             </ParentOnly>
           }
         />

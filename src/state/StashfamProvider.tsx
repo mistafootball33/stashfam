@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { monthKey, monthName } from '../lib/dates';
-import { toCents } from '../lib/money';
+import { formatMoneyShort, toCents } from '../lib/money';
 import { suggestMove, fundName } from '../lib/moveEngine';
+import { billPayment } from '../lib/selectors';
 import { clearData, loadData, makeId, saveData } from './storage';
 import { createSeedData } from './seed';
-import type { Account, Family, Goal, Move, StashfamData, Transaction, User } from './types';
+import type { Account, Bill, Family, Goal, Move, StashfamData, Transaction, User } from './types';
 
 interface SignupInput {
   familyName: string;
@@ -21,6 +22,23 @@ interface NewGoalInput {
   owner?: string;
 }
 
+interface GoalEdit {
+  label: string;
+  target: number;
+  /** Display name of the owner, or undefined for the whole fam. */
+  owner?: string;
+}
+
+export interface BillInput {
+  name: string;
+  amount: number;
+  category: string;
+  dueDay: number;
+  autopay: boolean;
+}
+
+type Result = { ok: true } | { ok: false; error: string };
+
 interface StashfamContextValue {
   data: StashfamData;
   user: User | null;
@@ -29,6 +47,7 @@ interface StashfamContextValue {
   accounts: Account[];
   goals: Goal[];
   transactions: Transaction[];
+  bills: Bill[];
   currentMove: Move | null;
   monthKey: string;
   monthName: string;
@@ -38,11 +57,25 @@ interface StashfamContextValue {
   logout: () => void;
 
   addGoal: (input: NewGoalInput) => Goal | null;
-  contribute: (goalId: string, amount: number) => { ok: true } | { ok: false; error: string };
+  updateGoal: (goalId: string, edit: GoalEdit) => Result;
+  /** Closes the goal and returns whatever it holds to checking. */
+  deleteGoal: (goalId: string) => Result;
+  contribute: (goalId: string, amount: number) => Result;
   acceptMove: () => void;
   dismissMove: () => void;
   toggleChore: (choreId: string) => void;
   updateFamily: (patch: Partial<Family>) => void;
+
+  addBill: (input: BillInput) => Bill | null;
+  updateBill: (billId: string, input: BillInput) => void;
+  deleteBill: (billId: string) => void;
+  /** Records the charge, which is what makes a bill "paid". */
+  markBillPaid: (billId: string) => Result;
+  /** Undoes the charge this month. */
+  markBillUnpaid: (billId: string) => void;
+
+  setCategoryPlan: (plan: Record<string, number>) => void;
+
   resetDemo: () => void;
 }
 
@@ -86,6 +119,11 @@ export function StashfamProvider({ children }: { children: ReactNode }) {
         (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0),
       ),
     [data.transactions, familyId],
+  );
+
+  const bills = useMemo(
+    () => (familyId ? data.bills.filter((b) => b.familyId === familyId) : []),
+    [data.bills, familyId],
   );
 
   // One move per family per month — generated on first sight, then persisted
@@ -217,6 +255,97 @@ export function StashfamProvider({ children }: { children: ReactNode }) {
     [familyId, data.users],
   );
 
+  const updateGoal = useCallback<StashfamContextValue['updateGoal']>(
+    (goalId, { label, target, owner }) => {
+      if (!familyId) return { ok: false, error: 'Log in first.' };
+      const goal = data.goals.find((g) => g.id === goalId);
+      if (!goal) return { ok: false, error: 'That goal no longer exists.' };
+      if (!label.trim()) return { ok: false, error: 'Give the goal a name.' };
+      if (target <= 0) return { ok: false, error: 'Enter an amount above $0.00.' };
+      if (target < goal.current) {
+        return {
+          ok: false,
+          error: `This goal already holds ${formatMoneyShort(goal.current)}. Set a target at least that high.`,
+        };
+      }
+
+      const ownerUser = owner
+        ? data.users.find((u) => u.familyId === familyId && u.name === owner)
+        : undefined;
+
+      const renamed = label.trim() !== goal.label;
+
+      setData((prev) => ({
+        ...prev,
+        goals: prev.goals.map((g) =>
+          g.id === goalId
+            ? {
+                ...g,
+                label: label.trim(),
+                target: toCents(target),
+                owner: ownerUser?.name,
+                ownerId: ownerUser?.id,
+                // A goal that changed hands changes color with it.
+                tone: ownerUser ? 'kid' : g.tone === 'kid' ? 'goal' : g.tone,
+                // shortName was set for the old label; let it re-derive.
+                shortName: renamed ? undefined : g.shortName,
+              }
+            : g,
+        ),
+        // An open move naming the old goal reads as a stale instruction, so drop
+        // it and let the engine word a fresh one. Moves already made or skipped
+        // stay put — they're history.
+        moves: renamed
+          ? prev.moves.filter((m) => !(m.goalId === goalId && m.status === 'open'))
+          : prev.moves,
+      }));
+      return { ok: true };
+    },
+    [familyId, data.goals, data.users],
+  );
+
+  const deleteGoal = useCallback<StashfamContextValue['deleteGoal']>(
+    (goalId) => {
+      if (!familyId) return { ok: false, error: 'Log in first.' };
+      const goal = data.goals.find((g) => g.id === goalId);
+      if (!goal) return { ok: false, error: 'That goal no longer exists.' };
+
+      const source = data.accounts.find((a) => a.familyId === familyId && a.kind === 'checking');
+      const returned = toCents(goal.current);
+
+      setData((prev) => {
+        const next: StashfamData = {
+          ...prev,
+          goals: prev.goals.filter((g) => g.id !== goalId),
+          // An open move pointing at a closed goal is dead weight — drop it and
+          // the engine hands the family a fresh one.
+          moves: prev.moves.filter((m) => !(m.goalId === goalId && m.status === 'open')),
+        };
+
+        if (returned > 0) {
+          const entry: Transaction = {
+            id: makeId('t'),
+            familyId,
+            date: new Date().toISOString().slice(0, 10),
+            name: `Closed ${fundName(goal)} — returned to checking`,
+            category: 'Goal',
+            amount: returned,
+            icon: 'piggy-bank',
+            internal: true,
+          };
+          next.accounts = prev.accounts.map((a) =>
+            a.id === source?.id ? { ...a, balance: toCents(a.balance + returned) } : a,
+          );
+          next.transactions = [entry, ...prev.transactions];
+        }
+
+        return next;
+      });
+      return { ok: true };
+    },
+    [familyId, data.goals, data.accounts],
+  );
+
   const contribute = useCallback<StashfamContextValue['contribute']>(
     (goalId, amount) => {
       if (!familyId) return { ok: false, error: 'Log in first.' };
@@ -330,6 +459,117 @@ export function StashfamProvider({ children }: { children: ReactNode }) {
     [familyId],
   );
 
+  /* ---- Bills ---------------------------------------------------------- */
+
+  const addBill = useCallback<StashfamContextValue['addBill']>(
+    ({ name, amount, category, dueDay, autopay }) => {
+      if (!familyId) return null;
+      const bill: Bill = {
+        id: makeId('b'),
+        familyId,
+        name: name.trim(),
+        amount: toCents(amount),
+        category: category.trim(),
+        dueDay: Math.min(31, Math.max(1, Math.round(dueDay))),
+        autopay,
+        icon: 'home',
+      };
+      setData((prev) => ({ ...prev, bills: [...prev.bills, bill] }));
+      return bill;
+    },
+    [familyId],
+  );
+
+  const updateBill = useCallback<StashfamContextValue['updateBill']>((billId, input) => {
+    setData((prev) => ({
+      ...prev,
+      bills: prev.bills.map((b) =>
+        b.id === billId
+          ? {
+              ...b,
+              name: input.name.trim(),
+              amount: toCents(input.amount),
+              category: input.category.trim(),
+              dueDay: Math.min(31, Math.max(1, Math.round(input.dueDay))),
+              autopay: input.autopay,
+            }
+          : b,
+      ),
+    }));
+  }, []);
+
+  const deleteBill = useCallback<StashfamContextValue['deleteBill']>((billId) => {
+    setData((prev) => ({ ...prev, bills: prev.bills.filter((b) => b.id !== billId) }));
+  }, []);
+
+  const markBillPaid = useCallback<StashfamContextValue['markBillPaid']>(
+    (billId) => {
+      if (!familyId) return { ok: false, error: 'Log in first.' };
+      const bill = data.bills.find((b) => b.id === billId);
+      if (!bill) return { ok: false, error: 'That bill no longer exists.' };
+      if (billPayment(bill, data.transactions, key)) {
+        return { ok: false, error: 'That bill is already paid this month.' };
+      }
+
+      const source = data.accounts.find((a) => a.familyId === familyId && a.kind === 'checking');
+      const entry: Transaction = {
+        id: makeId('t'),
+        familyId,
+        date: new Date().toISOString().slice(0, 10),
+        name: bill.name,
+        category: bill.category,
+        amount: -toCents(bill.amount),
+        icon: bill.icon,
+      };
+
+      setData((prev) => ({
+        ...prev,
+        transactions: [entry, ...prev.transactions],
+        accounts: prev.accounts.map((a) =>
+          a.id === source?.id ? { ...a, balance: toCents(a.balance - bill.amount) } : a,
+        ),
+      }));
+      return { ok: true };
+    },
+    [familyId, data.bills, data.transactions, data.accounts, key],
+  );
+
+  const markBillUnpaid = useCallback<StashfamContextValue['markBillUnpaid']>(
+    (billId) => {
+      if (!familyId) return;
+      const bill = data.bills.find((b) => b.id === billId);
+      if (!bill) return;
+      const payment = billPayment(bill, data.transactions, key);
+      if (!payment) return;
+
+      const source = data.accounts.find((a) => a.familyId === familyId && a.kind === 'checking');
+      setData((prev) => ({
+        ...prev,
+        transactions: prev.transactions.filter((t) => t.id !== payment.id),
+        accounts: prev.accounts.map((a) =>
+          a.id === source?.id ? { ...a, balance: toCents(a.balance + Math.abs(payment.amount)) } : a,
+        ),
+      }));
+    },
+    [familyId, data.bills, data.transactions, data.accounts, key],
+  );
+
+  const setCategoryPlan = useCallback<StashfamContextValue['setCategoryPlan']>(
+    (plan) => {
+      if (!familyId) return;
+      const cleaned: Record<string, number> = {};
+      for (const [name, amount] of Object.entries(plan)) {
+        const label = name.trim();
+        if (label) cleaned[label] = toCents(Math.max(0, amount));
+      }
+      setData((prev) => ({
+        ...prev,
+        families: prev.families.map((f) => (f.id === familyId ? { ...f, categoryPlan: cleaned } : f)),
+      }));
+    },
+    [familyId],
+  );
+
   const resetDemo = useCallback(() => {
     clearData();
     setData(createSeedData());
@@ -343,6 +583,7 @@ export function StashfamProvider({ children }: { children: ReactNode }) {
     accounts,
     goals,
     transactions,
+    bills,
     currentMove,
     monthKey: key,
     monthName: month,
@@ -350,11 +591,19 @@ export function StashfamProvider({ children }: { children: ReactNode }) {
     signup,
     logout,
     addGoal,
+    updateGoal,
+    deleteGoal,
     contribute,
     acceptMove,
     dismissMove,
     toggleChore,
     updateFamily,
+    addBill,
+    updateBill,
+    deleteBill,
+    markBillPaid,
+    markBillUnpaid,
+    setCategoryPlan,
     resetDemo,
   };
 

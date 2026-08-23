@@ -16,7 +16,7 @@ export const DEMO_LOGINS = [
 
 /** Planned spend per category — the move engine compares actuals against these. */
 export const CATEGORY_PLAN: Record<string, number> = {
-  Housing: 1180,
+  Housing: 1268,
   Groceries: 860,
   Transport: 300,
   Dining: 300,
@@ -104,6 +104,14 @@ export function createSeedData(): StashfamData {
       tx('t-24', 2, 'Rent', 'Housing', -1180, 'home'),
       tx('t-25', 2, 'Metro pass', 'Transport', -96, 'car'),
       tx('t-26', 1, 'Streaming bundle', 'Fun', -35, 'ticket'),
+    ],
+
+    bills: [
+      { id: 'b-rent', familyId: FAMILY_ID, name: 'Rent', amount: 1180, category: 'Housing', dueDay: 2, autopay: true, icon: 'home' },
+      { id: 'b-metro', familyId: FAMILY_ID, name: 'Metro pass', amount: 96, category: 'Transport', dueDay: 2, autopay: true, icon: 'car' },
+      { id: 'b-insurance', familyId: FAMILY_ID, name: 'Car insurance', amount: 52, category: 'Transport', dueDay: 12, autopay: true, icon: 'car' },
+      { id: 'b-streaming', familyId: FAMILY_ID, name: 'Streaming bundle', amount: 35, category: 'Fun', dueDay: 1, autopay: true, icon: 'ticket' },
+      { id: 'b-phone', familyId: FAMILY_ID, name: 'Phone plan', amount: 88, category: 'Housing', dueDay: 26, autopay: false, icon: 'home' },
     ],
 
     chores: [

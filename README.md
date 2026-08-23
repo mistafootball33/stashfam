@@ -26,7 +26,7 @@ Then open http://localhost:5173.
 
 ## Demo accounts
 
-There is no backend. All data lives in `localStorage` under `stashfam:data:v1`,
+There is no backend. All data lives in `localStorage` under `stashfam:data:v2`,
 seeded with the Rivera family. Passwords are stored in the clear on purpose —
 this is a demo build, not an auth system.
 
@@ -46,7 +46,8 @@ Settings → **Reset demo data** restores the seed.
 | `/` | Marketing homepage — hero, three feature cards, 3-tier pricing, footer |
 | `/login`, `/signup` | Auth. Signup creates a brand-new empty family |
 | `/app` | Family dashboard (parents) — greeting, MoveCard, stat cards, goals, activity |
-| `/app/goals` | Create, track, and fund family and kid goals |
+| `/app/goals` | Create, edit, fund, and delete family and kid goals |
+| `/app/budget` | Budget tracker, recurring bills, and the money-in/money-out view |
 | `/app/family` | The crew, plus a way into each kid's view |
 | `/app/kid/:kidId` | A kid's view, opened by a parent |
 | `/app/me` | Where a signed-in kid lands |
@@ -102,6 +103,41 @@ Rules that are not negotiable, in case you're extending this:
 - Motion is 120–220ms ease-out. Spring easing only on goal fills and the switch knob.
 - No gradients, no blur, no textures.
 - Every money figure is Spline Sans Mono and exact — `$1,240.50`, never "about $1,200".
+
+### Budget and bills
+
+`/app/budget` is three things stacked:
+
+1. **Money in / money out / left over** — income against everything that left the
+   account, split into bills and everyday spending, with what the family stash
+   actually gained.
+2. **Budget tracker** — a monthly ceiling plus a per-category plan, both edited
+   inline on the page. Every category shows actual against planned, and turns red
+   when it goes over. Spending in a category with no plan is flagged rather than
+   hidden.
+3. **Bills** — the charges that repeat every month, with a due day, a category,
+   and whether they've landed yet.
+
+A bill counts as **paid** when a matching charge exists in the month's
+transactions, so nothing is tracked twice. **Mark paid** records that charge —
+checking drops, the category fills, the budget updates — and **Undo** removes it
+again. Deleting a bill only stops it recurring; charges already recorded stay put.
+
+With the seed, the month reconciles exactly:
+`$3,322.00` in − `$1,363.00` bills − `$1,551.00` everyday − `$68.00` into
+goals = **`+$340.00`** left over, which is the same figure the dashboard shows for
+the family stash.
+
+### Editing and deleting goals
+
+Goal cards carry edit and delete actions. Editing takes the name, the target, and
+who it belongs to; a target can never be set below what the goal already holds.
+Deleting returns whatever the goal was holding to everyday checking and records
+that as a transaction — nothing silently disappears.
+
+Renaming or deleting a goal that this month's **open** move points at clears that
+move so the engine words a fresh one. Moves already made or skipped stay as they
+are; they're history.
 
 ### The smart move engine
 

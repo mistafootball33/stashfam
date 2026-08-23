@@ -1,9 +1,11 @@
 import { Printer } from 'lucide-react';
 import { Button, Card, GoalMeter } from '../../components';
 import { STROKE } from '../../components/icons';
-import { monthLabel } from '../../lib/dates';
+import { monthLabel, ordinal } from '../../lib/dates';
 import { formatMoney, formatMoneyShort, formatSigned, percentOf } from '../../lib/money';
 import {
+  billStatuses,
+  cashFlow,
   familyStash,
   incomeThisMonth,
   kidStashTotal,
@@ -15,7 +17,7 @@ import {
 import { useStashfam } from '../../state/StashfamProvider';
 
 export function Report() {
-  const { family, accounts, goals, transactions, monthKey, currentMove } = useStashfam();
+  const { family, accounts, goals, transactions, bills, monthKey, currentMove } = useStashfam();
   if (!family) return null;
 
   const stash = familyStash(accounts);
@@ -24,6 +26,9 @@ export function Report() {
   const income = incomeThisMonth(transactions, monthKey);
   const saved = savedThisMonth(transactions, monthKey);
   const kidTotal = kidStashTotal(accounts);
+
+  const flow = cashFlow(transactions, bills, monthKey);
+  const billLines = billStatuses(bills, transactions, monthKey);
 
   const byCategory = spendingByCategory(transactions, monthKey);
   const categories = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
@@ -83,6 +88,71 @@ export function Report() {
             <div className="stat__note">{formatMoney(saved)} of it went into goals</div>
           </Card>
         </div>
+      </section>
+
+      <section className="report__section">
+        <h2 className="report__section-title">Where the money went</h2>
+        <Card padding={24}>
+          <div className="cat-row">
+            <div className="cat-row__head">
+              <span className="cat-row__name">Money in</span>
+              <span className="cat-row__amount money">{formatMoney(flow.in)}</span>
+            </div>
+            <div className="cat-row__note">Income and deposits</div>
+          </div>
+          <div className="cat-row">
+            <div className="cat-row__head">
+              <span className="cat-row__name">Bills</span>
+              <span className="cat-row__amount money">{formatMoney(flow.bills)}</span>
+            </div>
+            <div className="cat-row__note">
+              {billLines.filter((b) => b.paid).length} of {billLines.length} recurring bills paid
+              {flow.upcoming > 0 ? ` · ${formatMoney(flow.upcoming)} still to come` : ''}
+            </div>
+          </div>
+          <div className="cat-row">
+            <div className="cat-row__head">
+              <span className="cat-row__name">Everyday spending</span>
+              <span className="cat-row__amount money">{formatMoney(flow.everyday)}</span>
+            </div>
+            <div className="cat-row__note">Everything that isn't a recurring bill</div>
+          </div>
+          <div className="cat-row">
+            <div className="cat-row__head">
+              <span className="cat-row__name">Moved into goals and kid stashes</span>
+              <span className="cat-row__amount money">{formatMoney(flow.moved)}</span>
+            </div>
+            <div className="cat-row__note">Still your money — just parked somewhere on purpose</div>
+          </div>
+          <div className="cat-row">
+            <div className="cat-row__head">
+              <span className="cat-row__name">Left over</span>
+              <span className="cat-row__amount money">{formatSigned(flow.leftOver)}</span>
+            </div>
+            <div className="cat-row__note">What the family stash gained this month</div>
+          </div>
+        </Card>
+      </section>
+
+      <section className="report__section">
+        <h2 className="report__section-title">Bills</h2>
+        <Card padding={24}>
+          {billLines.length ? (
+            billLines.map(({ bill, paid }) => (
+              <div className="cat-row" key={bill.id}>
+                <div className="cat-row__head">
+                  <span className="cat-row__name">{bill.name}</span>
+                  <span className="cat-row__amount money">{formatMoney(bill.amount)}</span>
+                </div>
+                <div className="cat-row__note">
+                  {bill.category} · due the {ordinal(bill.dueDay)} · {paid ? 'paid' : 'not yet paid'}
+                </div>
+              </div>
+            ))
+          ) : (
+            <p className="page-subtitle">No recurring bills on file.</p>
+          )}
+        </Card>
       </section>
 
       <section className="report__section">

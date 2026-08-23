@@ -226,9 +226,12 @@
 .goal-card__actions {
   margin-top: 16px;
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
+  flex-wrap: wrap;
 }
+
+.goal-card__spacer { flex: 1; }
 
 .empty-state {
   text-align: center;
@@ -242,6 +245,161 @@
   max-width: 42ch;
   margin-left: auto;
   margin-right: auto;
+}
+
+/* ---- Category rows (budget tracker + report) -------------------------- */
+
+.cat-row { padding: 12px 0; border-top: 1px solid var(--border-subtle); }
+.cat-row:first-child { border-top: none; }
+
+.cat-row__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.cat-row__name { font: 500 15px var(--font-body); color: var(--ink-900); }
+.cat-row__amount { font: 500 14px var(--font-mono); color: var(--text-body); }
+.cat-row__amount-plan { color: var(--text-muted); }
+
+.cat-row__track {
+  margin-top: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+.cat-row__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--green-600);
+  transition: width var(--dur-slow) var(--ease-spring);
+}
+
+.cat-row__fill--over { background: var(--red-500); }
+.cat-row__fill--unplanned { background: var(--ink-300); }
+
+.cat-row__note { font: 400 12px var(--font-body); color: var(--text-muted); margin-top: 6px; }
+.cat-row__note--over { color: var(--danger); }
+
+/* ---- Budget ----------------------------------------------------------- */
+
+.budget-summary {
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-top: 14px;
+}
+
+.budget-summary__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.budget-summary__label { font: 500 13px var(--font-body); color: var(--text-secondary); }
+.budget-summary__value { font: 600 22px var(--font-mono); color: var(--text-body); }
+.budget-summary__value--over { color: var(--danger); }
+
+.budget-summary__track {
+  margin-top: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  overflow: hidden;
+}
+
+.budget-summary__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--green-600);
+  transition: width var(--dur-slow) var(--ease-spring);
+}
+.budget-summary__fill--over { background: var(--red-500); }
+
+.budget-summary__note { font: 400 12.5px var(--font-body); color: var(--text-muted); margin-top: 8px; }
+
+/* ---- Plan editor ------------------------------------------------------ */
+
+.plan-editor { margin-top: 16px; }
+
+.plan-editor__row {
+  display: grid;
+  grid-template-columns: 1fr 150px 32px;
+  gap: 10px;
+  align-items: end;
+  padding: 6px 0;
+}
+
+/* Centres the 32px button on the 46px control it sits beside. */
+.plan-editor__remove { margin-bottom: 7px; }
+
+.plan-editor__foot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.plan-editor__spacer { flex: 1; }
+
+.plan-editor__total {
+  font: 400 12.5px var(--font-body);
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+
+/* ---- Bills ------------------------------------------------------------ */
+
+.bills-summary {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-bottom: 4px;
+}
+
+.bills-summary__item { min-width: 120px; }
+.bills-summary__label { font: 500 12.5px var(--font-body); color: var(--text-secondary); }
+.bills-summary__value { font: 600 20px var(--font-mono); margin-top: 2px; }
+
+.bill-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.bill-row__text { flex: 1; min-width: 140px; }
+.bill-row__name { display: block; font: 500 15px var(--font-body); color: var(--ink-900); }
+.bill-row__meta { display: block; font: 400 12.5px var(--font-body); color: var(--text-muted); margin-top: 2px; }
+.bill-row__amount { font: 600 15px var(--font-mono); white-space: nowrap; }
+.bill-row__actions { display: flex; align-items: center; gap: 6px; }
+
+@media (max-width: 620px) {
+  /* Category name over its amount, remove button pinned to the first row. */
+  .plan-editor__row {
+    grid-template-columns: 1fr 32px;
+    gap: 8px 10px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .plan-editor__row:first-of-type { border-top: none; }
+  .plan-editor__row > *:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .plan-editor__remove { grid-column: 2; grid-row: 1; }
+
+  .bill-row__text { flex-basis: 100%; }
+  .bill-row__actions { margin-left: auto; }
+  .bills-summary { gap: 12px 20px; }
 }
 
 /* ---- Kid view --------------------------------------------------------- */

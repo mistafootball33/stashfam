@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { InputHTMLAttributes } from 'react';
+import type { CSSProperties, InputHTMLAttributes } from 'react';
 import { cx } from '../../lib/cx';
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'prefix'> {
@@ -12,16 +12,18 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   /** Renders the value itself in mono (money fields). */
   mono?: boolean;
   className?: string;
+  /** Styles the control itself; `style` styles the field wrapper. */
+  inputStyle?: CSSProperties;
 }
 
 /** Labeled text input; `prefix` renders a mono glyph (e.g. "$") inside the field. */
-export function Input({ label, hint, error, prefix, mono, className, id, ...rest }: InputProps) {
+export function Input({ label, hint, error, prefix, mono, className, id, style, inputStyle, ...rest }: InputProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
 
   return (
-    <div className={cx('field', error && 'field--error', className)}>
+    <div className={cx('field', error && 'field--error', className)} style={style}>
       {label && (
         <label className="field__label" htmlFor={inputId}>
           {label}
@@ -36,6 +38,7 @@ export function Input({ label, hint, error, prefix, mono, className, id, ...rest
         <input
           id={inputId}
           className={cx('field__input', mono && 'field__input--money')}
+          style={inputStyle}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           {...rest}

@@ -43,3 +43,25 @@ export function greeting(now: Date = new Date()): string {
   if (h < 18) return 'Good afternoon';
   return 'Good evening';
 }
+
+/** "1st", "2nd", "23rd" — for bill due days. */
+export function ordinal(n: number): string {
+  const rem100 = n % 100;
+  if (rem100 >= 11 && rem100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1: return `${n}st`;
+    case 2: return `${n}nd`;
+    case 3: return `${n}rd`;
+    default: return `${n}th`;
+  }
+}
+
+/** How a bill's due day reads today: "Due in 3 days", "Due today", "3 days late". */
+export function dueLabel(dueDay: number, today: Date = new Date()): string {
+  const diff = dueDay - today.getDate();
+  if (diff === 0) return 'Due today';
+  if (diff === 1) return 'Due tomorrow';
+  if (diff > 0) return `Due in ${diff} days`;
+  if (diff === -1) return '1 day late';
+  return `${Math.abs(diff)} days late`;
+}

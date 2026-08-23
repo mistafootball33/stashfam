@@ -1,7 +1,7 @@
 import { createSeedData } from './seed';
 import type { StashfamData } from './types';
 
-const KEY = 'stashfam:data:v1';
+const KEY = 'stashfam:data:v2';
 
 export function loadData(): StashfamData {
   if (typeof window === 'undefined') return createSeedData();
@@ -16,6 +16,7 @@ export function loadData(): StashfamData {
       accounts: parsed.accounts ?? [],
       goals: parsed.goals ?? [],
       transactions: parsed.transactions ?? [],
+      bills: parsed.bills ?? [],
       chores: parsed.chores ?? [],
       lessons: parsed.lessons ?? [],
       moves: parsed.moves ?? [],

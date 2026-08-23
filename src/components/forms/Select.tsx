@@ -15,12 +15,12 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 /** Labeled native select styled to match Input. */
-export function Select({ label, options, hint, className, id, ...rest }: SelectProps) {
+export function Select({ label, options, hint, className, id, style, ...rest }: SelectProps) {
   const autoId = useId();
   const selectId = id ?? autoId;
 
   return (
-    <div className={cx('field', className)}>
+    <div className={cx('field', className)} style={style}>
       {label && (
         <label className="field__label" htmlFor={selectId}>
           {label}

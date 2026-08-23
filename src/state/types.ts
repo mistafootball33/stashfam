@@ -81,6 +81,20 @@ export interface Transaction {
   internal?: boolean;
 }
 
+export interface Bill {
+  id: string;
+  familyId: string;
+  name: string;
+  /** Dollars charged each month. */
+  amount: number;
+  /** Which budget category the charge lands in. */
+  category: string;
+  /** Day of the month it comes out, 1–31. */
+  dueDay: number;
+  autopay: boolean;
+  icon: ActivityIcon;
+}
+
 export interface Chore {
   id: string;
   kidId: string;
@@ -118,6 +132,7 @@ export interface StashfamData {
   accounts: Account[];
   goals: Goal[];
   transactions: Transaction[];
+  bills: Bill[];
   chores: Chore[];
   lessons: Lesson[];
   moves: Move[];

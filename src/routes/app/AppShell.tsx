@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { BookOpen, FileText, Home, LogOut, Settings, Target, Users, Wallet } from 'lucide-react';
+import { BookOpen, FileText, Home, LogOut, PiggyBank, Settings, Target, Users, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { AvatarDot } from '../../components';
 import { STROKE } from '../../components/icons';
@@ -16,6 +16,7 @@ interface NavEntry {
 const PARENT_NAV: NavEntry[] = [
   { to: '/app', label: 'Home', icon: Home, end: true },
   { to: '/app/goals', label: 'Goals', icon: Target },
+  { to: '/app/budget', label: 'Budget', icon: Wallet },
   { to: '/app/family', label: 'Family', icon: Users },
   { to: '/app/learn', label: 'Learn', icon: BookOpen },
   { to: '/app/report', label: 'Reports', icon: FileText },
@@ -23,7 +24,7 @@ const PARENT_NAV: NavEntry[] = [
 ];
 
 const KID_NAV: NavEntry[] = [
-  { to: '/app/me', label: 'My stash', icon: Wallet, end: true },
+  { to: '/app/me', label: 'My stash', icon: PiggyBank, end: true },
   { to: '/app/learn', label: 'Learn', icon: BookOpen },
 ];
 
