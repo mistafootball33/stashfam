@@ -64,6 +64,8 @@
 
 .app-sidebar__spacer { flex: 1; }
 
+.app-nav__count { margin-left: auto; }
+
 .app-sidebar__foot {
   display: flex;
   align-items: center;
@@ -156,6 +158,25 @@
   align-items: start;
 }
 
+.nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-left: 4px solid var(--info);
+}
+
+.nudge__title { display: block; font: 600 15px var(--font-body); color: var(--ink-900); }
+.nudge__body { display: block; font: 400 13.5px var(--font-body); color: var(--text-secondary); margin-top: 2px; }
+.nudge__text { flex: 1; min-width: 220px; }
+
+.dash-goal__eta {
+  font: 400 12px var(--font-body);
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
 .goal-list {
   display: flex;
   flex-direction: column;
@@ -221,7 +242,14 @@
   gap: 12px;
 }
 
-.goal-card__eta { font: 400 12px var(--font-body); color: var(--text-muted); }
+.goal-card__eta { font: 400 12px var(--font-body); color: var(--text-muted); text-align: right; }
+.goal-card__eta--behind { color: var(--danger); }
+
+.goal-card__pace {
+  font: 500 12px var(--font-mono);
+  color: var(--text-muted);
+  margin-top: 8px;
+}
 
 .goal-card__actions {
   margin-top: 16px;
@@ -245,6 +273,67 @@
   max-width: 42ch;
   margin-left: auto;
   margin-right: auto;
+}
+
+/* ---- Accounts --------------------------------------------------------- */
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.account-card { display: flex; flex-direction: column; }
+.account-card__name { font: 500 14px var(--font-body); color: var(--text-secondary); margin-top: 14px; }
+.account-card__balance { font: 600 24px var(--font-mono); margin-top: 4px; }
+
+.account-add {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--text-secondary);
+  font: 600 15px var(--font-body);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 132px;
+  padding: 20px;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.account-add:hover { background: var(--surface-sunken); color: var(--text-brand); }
+
+/* ---- Ledger ----------------------------------------------------------- */
+
+.ledger__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px 12px;
+  flex-wrap: wrap;
+}
+
+.ledger__totals { font: 500 13px var(--font-mono); color: var(--text-secondary); margin-top: 4px; }
+
+.ledger__filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 20px 14px;
+}
+
+.ledger__row:last-child { border-bottom: none; }
+
+.ledger__footnote {
+  font: 500 12.5px var(--font-mono);
+  color: var(--text-muted);
+  margin-top: 12px;
+  text-align: right;
 }
 
 /* ---- Category rows (budget tracker + report) -------------------------- */
@@ -406,6 +495,20 @@
 
 .kid-view { max-width: 560px; }
 
+.kid-view__outlook {
+  font: 400 13px var(--font-body);
+  color: rgba(244, 249, 241, 0.75);
+  margin-top: 12px;
+}
+
+/* Younger kids get bigger type and bigger targets. */
+.kid-view--little .kid-view__hello { font-size: 34px; }
+.kid-view--little .kid-view__stash { font-size: 46px; }
+.kid-view--little .chore { min-height: 60px; font-size: 16px; }
+.kid-view--little .chore__reward { font-size: 16px; }
+.kid-view--little .goal-meter__pct { display: none; }
+.kid-view--little .goal-meter__amounts { font-size: 14px; }
+
 .kid-view__stash-label {
   font: 600 11.5px var(--font-body);
   letter-spacing: 0.08em;
@@ -443,8 +546,11 @@
 }
 
 .chore:hover { background: var(--surface-sunken); }
-.chore.is-done { background: var(--positive-soft); }
+.chore.is-done { background: var(--positive-soft); cursor: default; }
 .chore.is-done:hover { background: var(--positive-soft); }
+.chore.is-waiting { background: var(--info-soft); border-color: var(--sky-500); }
+.chore.is-waiting:hover { background: var(--info-soft); }
+.chore:disabled { opacity: 1; }
 
 .chore__check {
   width: 22px;
@@ -463,6 +569,18 @@
 .chore.is-done .chore__check {
   border-color: var(--green-600);
   background: var(--green-600);
+}
+
+.chore.is-waiting .chore__check {
+  border-color: var(--sky-500);
+  background: var(--sky-500);
+}
+
+.chore__note {
+  display: block;
+  font: 400 12px var(--font-body);
+  color: var(--info);
+  margin-top: 1px;
 }
 
 .chore__label { flex: 1; text-align: left; }
@@ -499,6 +617,50 @@
 .member-row__name { font: 600 15px var(--font-body); }
 .member-row__meta { font: 400 13px var(--font-body); color: var(--text-secondary); }
 .member-row__amount { font: 600 17px var(--font-mono); }
+.member-row__age { font: 400 13px var(--font-body); color: var(--text-muted); }
+
+.approval-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+.approval-row:first-child { border-top: none; }
+
+.allowance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  flex-wrap: wrap;
+}
+
+.chore-admin {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.chore-admin__title {
+  font: 600 13px var(--font-body);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.chore-admin__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  flex-wrap: wrap;
+}
 
 .kid-block { padding-top: 16px; margin-top: 16px; }
 .kid-block + .kid-block { border-top: 1px solid var(--border-subtle); }

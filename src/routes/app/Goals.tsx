@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, Dialog, GoalMeter, IconButton, Input, Select } from '../../components';
 import { STROKE } from '../../components/icons';
+import { cx } from '../../lib/cx';
 import { formatMoneyShort, parseMoney } from '../../lib/money';
-import { remaining } from '../../lib/selectors';
+import { goalOutlook, remaining } from '../../lib/selectors';
 import { useStashfam } from '../../state/StashfamProvider';
 import { useToast } from '../../state/ToastProvider';
 import type { Goal } from '../../state/types';
@@ -14,12 +15,14 @@ interface GoalForm {
   name: string;
   amount: string;
   who: string;
+  /** Optional yyyy-mm-dd — drives the computed ETA. */
+  by: string;
 }
 
-const EMPTY_FORM: GoalForm = { name: '', amount: '', who: FAM };
+const EMPTY_FORM: GoalForm = { name: '', amount: '', who: FAM, by: '' };
 
 export function Goals() {
-  const { goals, members, addGoal, updateGoal, deleteGoal, contribute } = useStashfam();
+  const { goals, members, transactions, addGoal, updateGoal, deleteGoal, contribute } = useStashfam();
   const { notify } = useToast();
 
   const [newOpen, setNewOpen] = useState(false);
@@ -60,7 +63,12 @@ export function Goals() {
   };
 
   const openEdit = (goal: Goal) => {
-    setForm({ name: goal.label, amount: String(goal.target), who: goal.owner ?? FAM });
+    setForm({
+      name: goal.label,
+      amount: String(goal.target),
+      who: goal.owner ?? FAM,
+      by: goal.targetDate ?? '',
+    });
     setFormError(undefined);
     setEditing(goal);
   };
@@ -74,6 +82,7 @@ export function Goals() {
       label: form.name,
       target,
       owner: form.who === FAM ? undefined : form.who,
+      targetDate: form.by || undefined,
     });
     closeNew();
     if (created) {
@@ -95,6 +104,7 @@ export function Goals() {
       label: form.name,
       target,
       owner: form.who === FAM ? undefined : form.who,
+      targetDate: form.by || undefined,
     });
     if (!result.ok) return setFormError(result.error);
 
@@ -168,6 +178,13 @@ export function Goals() {
         value={form.who}
         onChange={(e) => patchForm({ who: e.target.value })}
       />
+      <Input
+        label="Want it by (optional)"
+        type="date"
+        value={form.by}
+        onChange={(e) => patchForm({ by: e.target.value })}
+        hint="Give it a date and we'll tell you whether you're on pace."
+      />
     </div>
   );
 
@@ -187,11 +204,14 @@ export function Goals() {
         <div className="goals-grid">
           {goals.map((g) => {
             const left = remaining(g);
+            const outlook = goalOutlook(g, transactions);
             return (
               <Card key={g.id}>
                 <div className="goal-card__head">
                   <Badge tone={g.tone === 'kid' ? 'kid' : 'goal'}>{g.owner ?? 'Family'}</Badge>
-                  <span className="goal-card__eta">{g.eta ?? ''}</span>
+                  <span className={cx('goal-card__eta', !outlook.onTrack && 'goal-card__eta--behind')}>
+                    {outlook.eta}
+                  </span>
                 </div>
                 <GoalMeter
                   label={g.label}
@@ -200,6 +220,11 @@ export function Goals() {
                   target={g.target}
                   tone={g.tone}
                 />
+                {outlook.pace > 0 && (
+                  <div className="goal-card__pace money">
+                    {formatMoneyShort(outlook.pace)} a month going in
+                  </div>
+                )}
                 <div className="goal-card__actions">
                   <Button variant="secondary" size="sm" onClick={() => openFund(g)} disabled={left === 0}>
                     {left === 0 ? 'Funded' : 'Add money'}

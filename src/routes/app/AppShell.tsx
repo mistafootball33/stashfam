@@ -1,8 +1,9 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { BookOpen, FileText, Home, LogOut, PiggyBank, Settings, Target, Users, Wallet } from 'lucide-react';
+import { BookOpen, ChartPie, FileText, Home, LogOut, PiggyBank, Settings, Target, Users, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { AvatarDot } from '../../components';
+import { AvatarDot, Badge } from '../../components';
 import { STROKE } from '../../components/icons';
+import { choresAwaitingApproval } from '../../lib/selectors';
 import { useStashfam } from '../../state/StashfamProvider';
 import { cx } from '../../lib/cx';
 
@@ -16,7 +17,8 @@ interface NavEntry {
 const PARENT_NAV: NavEntry[] = [
   { to: '/app', label: 'Home', icon: Home, end: true },
   { to: '/app/goals', label: 'Goals', icon: Target },
-  { to: '/app/budget', label: 'Budget', icon: Wallet },
+  { to: '/app/budget', label: 'Budget', icon: ChartPie },
+  { to: '/app/accounts', label: 'Accounts', icon: Wallet },
   { to: '/app/family', label: 'Family', icon: Users },
   { to: '/app/learn', label: 'Learn', icon: BookOpen },
   { to: '/app/report', label: 'Reports', icon: FileText },
@@ -29,11 +31,12 @@ const KID_NAV: NavEntry[] = [
 ];
 
 export function AppShell() {
-  const { user, family, members, logout } = useStashfam();
+  const { user, family, members, chores, logout } = useStashfam();
   const navigate = useNavigate();
 
   const isKid = user?.role === 'kid';
   const nav = isKid ? KID_NAV : PARENT_NAV;
+  const waiting = isKid ? 0 : choresAwaitingApproval(chores).length;
 
   const signOut = () => {
     logout();
@@ -57,6 +60,11 @@ export function AppShell() {
             >
               <Glyph size={20} strokeWidth={STROKE} aria-hidden="true" />
               {label}
+              {label === 'Family' && waiting > 0 && (
+                <Badge tone="info" className="app-nav__count">
+                  {waiting}
+                </Badge>
+              )}
             </NavLink>
           ))}
         </nav>

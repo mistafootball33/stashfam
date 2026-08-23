@@ -627,3 +627,47 @@
   flex-shrink: 0;
   line-height: 1;
 }
+
+/* ---- MonthPicker ------------------------------------------------------ */
+
+.month-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-pill);
+  padding: 4px 6px;
+}
+
+.month-picker__label {
+  font: 600 14px var(--font-body);
+  color: var(--ink-900);
+  min-width: 118px;
+  text-align: center;
+}
+
+/* ---- Crash screen ----------------------------------------------------- */
+
+.crash {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--surface-page);
+}
+
+.crash__card { max-width: 520px; padding: 32px; }
+
+.crash__detail {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  font: 400 12.5px/1.5 var(--font-mono);
+  color: var(--ink-700);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.crash__actions { display: flex; gap: 10px; margin-top: 20px; }

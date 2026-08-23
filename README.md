@@ -23,12 +23,14 @@ Then open http://localhost:5173.
 | `npm run build` | Type-check, then build to `dist/` |
 | `npm run preview` | Serve the production build |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Run the test suite once |
+| `npm run test:watch` | Run it in watch mode |
 
 ## Demo accounts
 
-There is no backend. All data lives in `localStorage` under `stashfam:data:v2`,
-seeded with the Rivera family. Passwords are stored in the clear on purpose —
-this is a demo build, not an auth system.
+There is no backend. All data lives in `localStorage` under `stashfam:data:v3`,
+seeded with the Rivera family and two months of history behind them. Passwords
+are stored in the clear on purpose — this is a demo build, not an auth system.
 
 | Who | Email | Password |
 | --- | --- | --- |
@@ -48,7 +50,8 @@ Settings → **Reset demo data** restores the seed.
 | `/app` | Family dashboard (parents) — greeting, MoveCard, stat cards, goals, activity |
 | `/app/goals` | Create, edit, fund, and delete family and kid goals |
 | `/app/budget` | Budget tracker, recurring bills, and the money-in/money-out view |
-| `/app/family` | The crew, plus a way into each kid's view |
+| `/app/accounts` | Accounts, transfers, and the full ledger — add, edit, delete any entry |
+| `/app/family` | Add and edit people, set chores and allowance, approve what kids claim |
 | `/app/kid/:kidId` | A kid's view, opened by a parent |
 | `/app/me` | Where a signed-in kid lands |
 | `/app/learn` | Money lessons — different content for parents and kids |
@@ -77,9 +80,10 @@ src/
     marketing/      Homepage
     DesignSystem.tsx
   state/
-    StashfamProvider.tsx   Context + localStorage persistence
+    StashfamProvider.tsx   Context — every action that touches money lives here
+    persistence.ts  The store interface; localStorage is one implementation
     ToastProvider.tsx
-    seed.ts         The Rivera family
+    seed.ts         The Rivera family, three months deep
     types.ts
   styles/
     tokens.css + tokens/   Copied verbatim from design_reference
@@ -103,6 +107,36 @@ Rules that are not negotiable, in case you're extending this:
 - Motion is 120–220ms ease-out. Spring easing only on goal fills and the switch knob.
 - No gradients, no blur, no textures.
 - Every money figure is Spline Sans Mono and exact — `$1,240.50`, never "about $1,200".
+
+### Where the data lives
+
+Everything goes through the `StashfamStore` interface in
+[`src/state/persistence.ts`](src/state/persistence.ts). The local adapter uses
+`localStorage` and listens for the `storage` event, so **every tab in the same
+browser stays in step** — accept a move in one and the other updates without a
+reload.
+
+That is not the same as multi-device. Sam on a laptop and Dana on a phone are
+still two unrelated families, because the data never leaves the browser. Making
+"one family, one picture" literally true needs a server, and the interface is
+where it plugs in: write a second adapter with the same four methods, make
+`load` async, and add auth and conflict handling. Nothing above that line —
+the provider, the selectors, the screens — has to change.
+
+### Family, chores, and allowance
+
+Parents add everyone from `/app/family`: a co-parent gets full access, a kid
+gets their own sign-in and a stash created for them on the spot.
+
+**Kids never pay themselves.** A kid taps a job to say it's done and it moves to
+*waiting on a parent*; the money only moves when a parent approves it, which
+records the transfer from checking into that kid's stash. Recurring jobs reset
+on their own when the week rolls over. Allowance works the same way — it shows
+as due once a period and a parent releases it.
+
+**Kid views are age-aware.** Under 9 gets bigger type, bigger tap targets, and no
+percentages or projections. 9–13 is the standard view. 14 and up also sees the
+funding math and their own ledger for the month.
 
 ### Budget and bills
 
@@ -128,16 +162,32 @@ With the seed, the month reconciles exactly:
 goals = **`+$340.00`** left over, which is the same figure the dashboard shows for
 the family stash.
 
-### Editing and deleting goals
+### Goals
 
-Goal cards carry edit and delete actions. Editing takes the name, the target, and
-who it belongs to; a target can never be set below what the goal already holds.
-Deleting returns whatever the goal was holding to everyday checking and records
-that as a transaction — nothing silently disappears.
+Goal cards carry edit and delete actions. Editing takes the name, the target, an
+optional target date, and who it belongs to; a target can never be set below what
+the goal already holds. Deleting returns the balance — to checking for a family
+goal, to the kid's own stash for theirs — and records it as a transaction.
+
+**ETAs are computed, never stored.** Each goal's funding pace is the average of
+the last three months from the ledger. With a target date, that pace decides
+between *"On track for June"* and *"Behind — needs $95 a month"*. Without one, it
+becomes *"About 9 months away"*. A goal nothing has gone into reads *"Just
+started"*.
 
 Renaming or deleting a goal that this month's **open** move points at clears that
 move so the engine words a fresh one. Moves already made or skipped stay as they
 are; they're history.
+
+### Months
+
+Dashboard figures always describe the live month, but Budget, Accounts, and
+Reports each carry a month picker over every month with data. The seed ships two
+months of history behind the current one, so trends, the ledger, and the move log
+have something real in them from the first run.
+
+Bills can only be settled in the month you're actually in — browsing back is
+read-only.
 
 ### The smart move engine
 
@@ -146,16 +196,45 @@ Rules run in priority order and the first match wins:
 
 1. **Over budget** → trim the worst category next month.
 2. **A category came in under plan** → shift the difference to the nearest family goal.
-3. **A kid goal is within one move of done** → finish it.
-4. **The emergency fund is short** → move a sixth of what's missing.
-5. **Checking is carrying more than two months of spending** → sweep half the excess to savings.
-6. **Nothing pressing** → keep the top goal moving.
+3. **A dated goal is falling behind its own schedule** → close the gap.
+4. **A kid goal is within one move of done** → finish it.
+5. **The emergency fund is short** → move a sixth of what's missing.
+6. **Checking is carrying more than two months of spending** → sweep half the excess to savings.
+7. **Nothing pressing** → keep the top goal moving.
+
+Every suggestion carries a `kind` — `goal`, `transfer`, `trim`, or `none` —
+saying what accepting it does. A goal move funds the goal, a transfer moves money
+between accounts, a trim lowers that category's plan. There is no such thing here
+as a move that looks actionable and isn't.
 
 With the seeded data, rule 2 fires: groceries came in $117.82 under the $860 plan,
 which rounds to **"Shift $120 to the vacation fund."** Accepting it records a real
 transfer — the goal fills, checking drops, and a transaction lands in the activity feed.
 
-Moves are persisted, so accepting or dismissing sticks until the month rolls over.
+Moves are persisted, so accepting or dismissing sticks until the month rolls over,
+and every past month's move stays on the record in Reports.
+
+### Tests
+
+```bash
+npm test
+```
+
+54 tests over the money math and the state layer: formatting and rounding, the
+seed reconciliation above, every move-engine rule, goal outlooks, and round-trips
+through the provider — accept a move, delete a goal, transfer between accounts,
+mark a bill paid then undo it, approve a chore, remove a member, export and
+re-import a backup. Each one asserts the balances land exactly where they should.
+
+The provider is exercised through a real mount with an in-memory store
+([`src/state/testHarness.tsx`](src/state/testHarness.tsx)), so the tests run the
+same code paths the app does.
+
+### Backup
+
+`localStorage` is the only copy of a family's data, so Settings has **Download a
+backup** and **Restore from a file**. The file is versioned JSON; restoring
+replaces everything.
 
 ## Notes on the design reference
 
@@ -164,6 +243,9 @@ Moves are persisted, so accepting or dismissing sticks until the month rolls ove
   as brand assets.
 - **There is no logo.** The wordmark is type-only: Bricolage Grotesque 700, tight
   tracking, lowercase `stashfam`. Swap in a real mark when one exists.
+- **Goal ETAs now differ from the prototype.** The reference showed hand-written
+  text like "12 weeks away". Those are computed from real funding pace here, so
+  they read differently — and they stay true as the data changes.
 - **Two deliberate deviations** from the reference prototypes, both to avoid shipping
   dead controls:
   - The marketing nav has three links (How it works / For kids / Pricing) instead of

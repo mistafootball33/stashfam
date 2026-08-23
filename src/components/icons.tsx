@@ -1,5 +1,6 @@
 import {
   ArrowDownLeft,
+  ArrowLeftRight,
   Car,
   Coins,
   Home,
@@ -16,6 +17,7 @@ export const STROKE = 1.75;
 
 const ACTIVITY_ICONS: Record<ActivityIcon, LucideIcon> = {
   'arrow-down-left': ArrowDownLeft,
+  'arrow-left-right': ArrowLeftRight,
   'shopping-cart': ShoppingCart,
   'piggy-bank': PiggyBank,
   coins: Coins,

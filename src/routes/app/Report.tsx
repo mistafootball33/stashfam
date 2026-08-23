@@ -1,7 +1,7 @@
 import { Printer } from 'lucide-react';
-import { Button, Card, GoalMeter } from '../../components';
+import { Button, Card, GoalMeter, MonthPicker } from '../../components';
 import { STROKE } from '../../components/icons';
-import { monthLabel, ordinal } from '../../lib/dates';
+import { monthKeyLabel, ordinal } from '../../lib/dates';
 import { formatMoney, formatMoneyShort, formatSigned, percentOf } from '../../lib/money';
 import {
   billStatuses,
@@ -17,20 +17,36 @@ import {
 import { useStashfam } from '../../state/StashfamProvider';
 
 export function Report() {
-  const { family, accounts, goals, transactions, bills, monthKey, currentMove } = useStashfam();
+  const {
+    family,
+    accounts,
+    goals,
+    ledger,
+    bills,
+    moveHistory,
+    currentMove,
+    viewMonth,
+    viewMonthName,
+    setViewMonth,
+    availableMonths,
+    monthKey,
+  } = useStashfam();
   if (!family) return null;
 
   const stash = familyStash(accounts);
-  const change = stashChangeThisMonth(transactions, monthKey);
-  const spent = spentThisMonth(transactions, monthKey);
-  const income = incomeThisMonth(transactions, monthKey);
-  const saved = savedThisMonth(transactions, monthKey);
+  const change = stashChangeThisMonth(ledger, viewMonth);
+  const spent = spentThisMonth(ledger, viewMonth);
+  const income = incomeThisMonth(ledger, viewMonth);
+  const saved = savedThisMonth(ledger, viewMonth);
   const kidTotal = kidStashTotal(accounts);
 
-  const flow = cashFlow(transactions, bills, monthKey);
-  const billLines = billStatuses(bills, transactions, monthKey);
+  const flow = cashFlow(ledger, bills, viewMonth);
+  const billLines = billStatuses(bills, ledger, viewMonth);
 
-  const byCategory = spendingByCategory(transactions, monthKey);
+  const move =
+    viewMonth === monthKey ? currentMove : moveHistory.find((m) => m.monthKey === viewMonth) ?? null;
+
+  const byCategory = spendingByCategory(ledger, viewMonth);
   const categories = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
   const largest = categories[0]?.[1] ?? 0;
 
@@ -40,9 +56,10 @@ export function Report() {
         <div className="page-head__text">
           <h1 className="page-title">Reports</h1>
           <p className="page-subtitle">
-            Your {monthLabel()} summary. Print it or save it as a PDF from the print dialog.
+            Pick a month, then print it or save it as a PDF from the print dialog.
           </p>
         </div>
+        <MonthPicker months={availableMonths} value={viewMonth} onChange={setViewMonth} />
         <Button
           icon={<Printer size={18} strokeWidth={STROKE} aria-hidden="true" />}
           onClick={() => window.print()}
@@ -54,7 +71,7 @@ export function Report() {
       <header className="report__header">
         <div>
           <div className="report__wordmark">stashfam</div>
-          <div className="report__title">The {family.name} family — {monthLabel()}</div>
+          <div className="report__title">The {family.name} family — {monthKeyLabel(viewMonth)}</div>
           <div className="report__meta">
             Monthly summary · {family.plan} plan · every figure below is exact.
           </div>
@@ -228,28 +245,44 @@ export function Report() {
         </Card>
       </section>
 
-      {currentMove && (
+      {move && (
         <section className="report__section">
-          <h2 className="report__section-title">Your move this month</h2>
+          <h2 className="report__section-title">The move for {viewMonthName}</h2>
           <Card padding={24}>
-            <div className="member-row__name">{currentMove.headline}</div>
-            <p className="page-subtitle">{currentMove.detail}</p>
+            <div className="member-row__name">{move.headline}</div>
+            <p className="page-subtitle">{move.detail}</p>
             <p className="page-subtitle">
               Status:{' '}
-              {currentMove.status === 'accepted'
-                ? 'made'
-                : currentMove.status === 'dismissed'
-                  ? 'skipped'
-                  : 'still open'}
-              .
+              {move.status === 'accepted' ? 'made' : move.status === 'dismissed' ? 'skipped' : 'still open'}.
             </p>
           </Card>
         </section>
       )}
 
+      {moveHistory.length > 0 && (
+        <section className="report__section">
+          <h2 className="report__section-title">Move history</h2>
+          <Card padding={24}>
+            {[...(currentMove ? [currentMove] : []), ...moveHistory].map((m) => (
+              <div className="cat-row" key={m.id}>
+                <div className="cat-row__head">
+                  <span className="cat-row__name">{m.headline}</span>
+                  <span className="cat-row__amount money">
+                    {m.amount > 0 ? formatMoneyShort(m.amount) : '—'}
+                  </span>
+                </div>
+                <div className="cat-row__note">
+                  {m.month} · {m.status === 'accepted' ? 'made' : m.status === 'dismissed' ? 'skipped' : 'still open'}
+                </div>
+              </div>
+            ))}
+          </Card>
+        </section>
+      )}
+
       <p className="report__footnote">
-        Prepared by Stashfam for the {family.name} family. Figures cover {monthLabel()} and are exact as of the
-        moment this report was generated.
+        Prepared by Stashfam for the {family.name} family. Figures cover {monthKeyLabel(viewMonth)} and are
+        exact as of the moment this report was generated.
       </p>
     </div>
   );

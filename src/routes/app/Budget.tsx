@@ -7,12 +7,13 @@ import {
   Dialog,
   IconButton,
   Input,
+  MonthPicker,
   Select,
   Switch,
 } from '../../components';
 import { ActivityGlyph, STROKE } from '../../components/icons';
 import { cx } from '../../lib/cx';
-import { dueLabel, monthLabel, ordinal, shortDate } from '../../lib/dates';
+import { dueLabel, monthKeyLabel, ordinal, shortDate } from '../../lib/dates';
 import { formatMoney, formatMoneyShort, formatSigned, parseMoney } from '../../lib/money';
 import {
   billStatuses,
@@ -44,10 +45,13 @@ const EMPTY_BILL: BillForm = { name: '', amount: '', category: '', dueDay: '1', 
 export function Budget() {
   const {
     family,
-    transactions,
+    ledger,
     bills,
-    monthName,
     monthKey,
+    viewMonth,
+    viewMonthName,
+    setViewMonth,
+    availableMonths,
     updateFamily,
     setCategoryPlan,
     addBill,
@@ -69,12 +73,11 @@ export function Budget() {
   const [deletingBill, setDeletingBill] = useState<Bill | null>(null);
 
   const plan = family?.categoryPlan ?? {};
-  const flow = useMemo(() => cashFlow(transactions, bills, monthKey), [transactions, bills, monthKey]);
-  const lines = useMemo(() => categoryLines(plan, transactions, monthKey), [plan, transactions, monthKey]);
-  const statuses = useMemo(
-    () => billStatuses(bills, transactions, monthKey),
-    [bills, transactions, monthKey],
-  );
+  const flow = useMemo(() => cashFlow(ledger, bills, viewMonth), [ledger, bills, viewMonth]);
+  const lines = useMemo(() => categoryLines(plan, ledger, viewMonth), [plan, ledger, viewMonth]);
+  const statuses = useMemo(() => billStatuses(bills, ledger, viewMonth), [bills, ledger, viewMonth]);
+  /** Bills can only be settled in the month you're actually in. */
+  const isCurrentMonth = viewMonth === monthKey;
 
   if (!family) return null;
 
@@ -125,7 +128,7 @@ export function Budget() {
     updateFamily({ monthlyBudget: total });
     setCategoryPlan(next);
     setEditingPlan(false);
-    notify({ tone: 'positive', title: 'Budget saved', body: `Your ${monthName} plan is up to date.` });
+    notify({ tone: 'positive', title: 'Budget saved', body: 'Your category plan is up to date.' });
   };
 
   const draftPlanned = planRows.reduce((sum, r) => sum + (parseMoney(r.amount) ?? 0), 0);
@@ -212,9 +215,10 @@ export function Budget() {
         <div className="page-head__text">
           <h1 className="page-title">Budget</h1>
           <p className="page-subtitle">
-            What's coming in, what's going out, and what's left in {monthLabel()}.
+            What's coming in, what's going out, and what's left in {monthKeyLabel(viewMonth)}.
           </p>
         </div>
+        <MonthPicker months={availableMonths} value={viewMonth} onChange={setViewMonth} />
         <Button variant="secondary" onClick={openPlanEditor} disabled={editingPlan}>
           Edit budget
         </Button>
@@ -352,7 +356,7 @@ export function Budget() {
             <div className="budget-summary">
               <div className="budget-summary__head">
                 <div>
-                  <div className="budget-summary__label">Spent in {monthName}</div>
+                  <div className="budget-summary__label">Spent in {viewMonthName}</div>
                   <div className={cx('budget-summary__value', overBudget && 'budget-summary__value--over')}>
                     {formatMoney(spent)}
                   </div>
@@ -453,14 +457,16 @@ export function Budget() {
       <Card style={{ marginTop: 16 }} padding={24}>
         <div className="card-head">
           <h2 className="section-title">Bills</h2>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<Plus size={16} strokeWidth={STROKE} aria-hidden="true" />}
-            onClick={openNewBill}
-          >
-            Add bill
-          </Button>
+          {isCurrentMonth && (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Plus size={16} strokeWidth={STROKE} aria-hidden="true" />}
+              onClick={openNewBill}
+            >
+              Add bill
+            </Button>
+          )}
         </div>
 
         <div className="bills-summary">
@@ -501,15 +507,16 @@ export function Budget() {
                   </Badge>
                 )}
                 <span className="bill-row__actions">
-                  {paid ? (
-                    <Button variant="ghost" size="sm" onClick={() => markBillUnpaid(bill.id)}>
-                      Undo
-                    </Button>
-                  ) : (
-                    <Button variant="secondary" size="sm" onClick={() => onMarkPaid(bill)}>
-                      Mark paid
-                    </Button>
-                  )}
+                  {isCurrentMonth &&
+                    (paid ? (
+                      <Button variant="ghost" size="sm" onClick={() => markBillUnpaid(bill.id)}>
+                        Undo
+                      </Button>
+                    ) : (
+                      <Button variant="secondary" size="sm" onClick={() => onMarkPaid(bill)}>
+                        Mark paid
+                      </Button>
+                    ))}
                   <IconButton
                     label={`Edit ${bill.name}`}
                     variant="ghost"

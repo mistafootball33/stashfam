@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Dialog, Input, Radio, Select, Switch, Tooltip } from '../../components';
-import { Lock } from 'lucide-react';
+import { Button, Card, Dialog, Input, Radio, Switch, Tooltip } from '../../components';
+import { Download, Lock, Upload } from 'lucide-react';
 import { STROKE } from '../../components/icons';
 import { formatMoneyShort, parseMoney } from '../../lib/money';
 import { useStashfam } from '../../state/StashfamProvider';
@@ -11,7 +11,7 @@ import type { Plan } from '../../state/types';
 const PLANS: Plan[] = ['Sprout', 'Grove', 'Orchard'];
 
 export function Settings() {
-  const { family, user, updateFamily, resetDemo } = useStashfam();
+  const { family, user, updateFamily, resetDemo, exportBackup, importBackup } = useStashfam();
   const { notify } = useToast();
   const navigate = useNavigate();
 
@@ -19,6 +19,7 @@ export function Settings() {
   const [budget, setBudget] = useState(family ? String(family.monthlyBudget) : '');
   const [budgetError, setBudgetError] = useState<string | undefined>();
   const [resetOpen, setResetOpen] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   if (!family || !user) return null;
 
@@ -31,6 +32,31 @@ export function Settings() {
     updateFamily({ name: familyName.trim() || family.name, monthlyBudget: parsed });
     setBudgetError(undefined);
     notify({ tone: 'positive', title: 'Settings saved', body: 'Your family details are up to date.' });
+  };
+
+  const downloadBackup = () => {
+    const blob = new Blob([exportBackup()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `stashfam-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    notify({
+      tone: 'positive',
+      title: 'Backup saved',
+      body: 'Keep the file somewhere safe — it restores everything.',
+    });
+  };
+
+  const restoreBackup = async (file: File) => {
+    const text = await file.text();
+    const result = importBackup(text);
+    if (!result.ok) {
+      notify({ tone: 'danger', title: "Couldn't restore that", body: result.error });
+      return;
+    }
+    notify({ tone: 'positive', title: 'Restored', body: 'Your family is back exactly as it was.' });
   };
 
   const confirmReset = () => {
@@ -135,10 +161,37 @@ export function Settings() {
         </Card>
 
         <Card padding={24}>
-          <h2 className="section-title">Report month</h2>
-          <p className="page-subtitle">Pick what a printed report covers by default.</p>
-          <div style={{ marginTop: 16, maxWidth: 280 }}>
-            <Select label="Default range" options={['This month', 'Last month', 'Year to date']} defaultValue="This month" />
+          <h2 className="section-title">Backup</h2>
+          <p className="page-subtitle">
+            Everything lives in this browser. Clear its data and it's gone — so take a copy you can put
+            somewhere safe.
+          </p>
+          <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
+            <Button
+              variant="secondary"
+              icon={<Download size={18} strokeWidth={STROKE} aria-hidden="true" />}
+              onClick={downloadBackup}
+            >
+              Download a backup
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<Upload size={18} strokeWidth={STROKE} aria-hidden="true" />}
+              onClick={() => fileInput.current?.click()}
+            >
+              Restore from a file
+            </Button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="application/json,.json"
+              className="visually-hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void restoreBackup(file);
+                e.target.value = '';
+              }}
+            />
           </div>
         </Card>
 

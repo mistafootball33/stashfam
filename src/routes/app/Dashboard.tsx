@@ -5,8 +5,10 @@ import { ActivityGlyph } from '../../components/icons';
 import { greeting } from '../../lib/dates';
 import { formatMoney, formatMoneyShort, formatSigned, formatSignedShort } from '../../lib/money';
 import {
+  choresAwaitingApproval,
   familyGoals,
   familyStash,
+  goalOutlook,
   kidAccount,
   kidStashTotal,
   savedThisMonth,
@@ -24,6 +26,8 @@ export function Dashboard() {
     accounts,
     goals,
     transactions,
+    ledger,
+    chores,
     currentMove,
     monthKey,
     monthName,
@@ -38,13 +42,14 @@ export function Dashboard() {
 
   const justMe = view === 'Just me';
   const stash = familyStash(accounts);
-  const change = stashChangeThisMonth(transactions, monthKey);
-  const spent = spentThisMonth(transactions, monthKey);
-  const saved = savedThisMonth(transactions, monthKey);
+  const change = stashChangeThisMonth(ledger, monthKey);
+  const spent = spentThisMonth(ledger, monthKey);
+  const saved = savedThisMonth(ledger, monthKey);
+  const waiting = choresAwaitingApproval(chores);
   const kidTotal = kidStashTotal(accounts);
   const kids = members.filter((m) => m.role === 'kid');
   const shownGoals = justMe ? familyGoals(goals) : goals;
-  const activity = transactions.slice(0, 4);
+  const activity = ledger.slice(0, 4);
 
   const onAccept = () => {
     acceptMove();
@@ -108,6 +113,26 @@ export function Dashboard() {
         )}
       </div>
 
+      {waiting.length > 0 && (
+        <div style={{ marginTop: 16 }}>
+          <Card className="nudge">
+            <div className="nudge__text">
+              <span className="nudge__title">
+                {waiting.length === 1
+                  ? '1 job is waiting on you'
+                  : `${waiting.length} jobs are waiting on you`}
+              </span>
+              <span className="nudge__body">
+                Nothing lands in a kid's stash until you say so.
+              </span>
+            </div>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/app/family')}>
+              Review them
+            </Button>
+          </Card>
+        </div>
+      )}
+
       <div className="stat-grid">
         <Card>
           <div className="stat__label">Family stash</div>
@@ -159,14 +184,16 @@ export function Dashboard() {
           {shownGoals.length ? (
             <div className="goal-list">
               {shownGoals.slice(0, 3).map((g) => (
-                <GoalMeter
-                  key={g.id}
-                  label={g.label}
-                  owner={g.owner}
-                  current={g.current}
-                  target={g.target}
-                  tone={g.tone}
-                />
+                <div key={g.id}>
+                  <GoalMeter
+                    label={g.label}
+                    owner={g.owner}
+                    current={g.current}
+                    target={g.target}
+                    tone={g.tone}
+                  />
+                  <div className="dash-goal__eta">{goalOutlook(g, transactions).eta}</div>
+                </div>
               ))}
             </div>
           ) : (

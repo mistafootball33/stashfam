@@ -33,5 +33,9 @@ export type { GoalMeterProps, GoalTone } from './feedback/GoalMeter';
 export { MoveCard } from './feedback/MoveCard';
 export type { MoveCardProps } from './feedback/MoveCard';
 
+export { MonthPicker } from './MonthPicker';
+export type { MonthPickerProps } from './MonthPicker';
+export { ErrorBoundary } from './ErrorBoundary';
+
 export { AvatarDot } from './AvatarDot';
 export type { AvatarDotProps } from './AvatarDot';

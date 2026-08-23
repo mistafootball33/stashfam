@@ -1,9 +1,47 @@
-import { isInMonth } from './dates';
+import { isInMonth, monthKey, monthsUntil, shiftMonthKey, weekKey } from './dates';
 import { toCents } from './money';
-import type { Account, Bill, Goal, Transaction } from '../state/types';
+import type {
+  Account,
+  Bill,
+  Chore,
+  Goal,
+  Transaction,
+  User,
+} from '../state/types';
 
 /** Categories that never count as spending. */
-const NON_SPEND = new Set(['Income', 'Goal']);
+const NON_SPEND = new Set(['Income', 'Goal', 'Transfer']);
+
+/* ---- Accounts ---------------------------------------------------------- */
+
+/** Checking + savings — what the family calls its stash. Kid stashes are theirs. */
+export function stashAccountIds(accounts: Account[]): Set<string> {
+  return new Set(accounts.filter((a) => a.kind !== 'kid').map((a) => a.id));
+}
+
+export function familyStash(accounts: Account[]): number {
+  return toCents(accounts.filter((a) => a.kind !== 'kid').reduce((sum, a) => sum + a.balance, 0));
+}
+
+export function kidStashTotal(accounts: Account[]): number {
+  return toCents(accounts.filter((a) => a.kind === 'kid').reduce((sum, a) => sum + a.balance, 0));
+}
+
+export function kidAccount(accounts: Account[], userId: string): Account | undefined {
+  return accounts.find((a) => a.kind === 'kid' && a.ownerId === userId);
+}
+
+export function checkingAccount(accounts: Account[]): Account | undefined {
+  return accounts.find((a) => a.kind === 'checking') ?? accounts.find((a) => a.kind !== 'kid');
+}
+
+/** The family's own transactions — kid-stash activity belongs to the kid. */
+export function stashTransactions(transactions: Transaction[], accounts: Account[]): Transaction[] {
+  const ids = stashAccountIds(accounts);
+  return transactions.filter((t) => ids.has(t.accountId));
+}
+
+/* ---- Spending ---------------------------------------------------------- */
 
 export function spendingByCategory(transactions: Transaction[], key: string): Record<string, number> {
   const out: Record<string, number> = {};
@@ -16,9 +54,7 @@ export function spendingByCategory(transactions: Transaction[], key: string): Re
 }
 
 export function spentThisMonth(transactions: Transaction[], key: string): number {
-  return toCents(
-    Object.values(spendingByCategory(transactions, key)).reduce((sum, n) => sum + n, 0),
-  );
+  return toCents(Object.values(spendingByCategory(transactions, key)).reduce((sum, n) => sum + n, 0));
 }
 
 export function incomeThisMonth(transactions: Transaction[], key: string): number {
@@ -29,20 +65,27 @@ export function incomeThisMonth(transactions: Transaction[], key: string): numbe
   );
 }
 
-/** Checking + savings — what the family calls its stash. */
-export function familyStash(accounts: Account[]): number {
+/**
+ * Net change in the family stash. Every transaction is a signed movement on one
+ * account, so the sum over the stash accounts is the change — income in,
+ * spending and transfers out, and anything a closed goal handed back.
+ */
+export function stashChangeThisMonth(transactions: Transaction[], key: string): number {
   return toCents(
-    accounts.filter((a) => a.kind !== 'kid').reduce((sum, a) => sum + a.balance, 0),
+    transactions.filter((t) => isInMonth(t.date, key)).reduce((sum, t) => sum + t.amount, 0),
   );
 }
 
-export function kidStashTotal(accounts: Account[]): number {
-  return toCents(accounts.filter((a) => a.kind === 'kid').reduce((sum, a) => sum + a.balance, 0));
+/** Money that moved into goals, net of anything a closed goal gave back. */
+export function savedThisMonth(transactions: Transaction[], key: string): number {
+  return toCents(
+    transactions
+      .filter((t) => isInMonth(t.date, key) && t.category === 'Goal')
+      .reduce((sum, t) => sum - t.amount, 0),
+  );
 }
 
-export function kidAccount(accounts: Account[], userId: string): Account | undefined {
-  return accounts.find((a) => a.kind === 'kid' && a.ownerId === userId);
-}
+/* ---- Goals ------------------------------------------------------------- */
 
 export function familyGoals(goals: Goal[]): Goal[] {
   return goals.filter((g) => !g.ownerId);
@@ -56,27 +99,87 @@ export function remaining(goal: Goal): number {
   return toCents(Math.max(0, goal.target - goal.current));
 }
 
-/** Money that moved into goals this month, net of anything a closed goal gave back. */
-export function savedThisMonth(transactions: Transaction[], key: string): number {
-  return toCents(
-    transactions
-      .filter((t) => isInMonth(t.date, key) && t.category === 'Goal')
-      .reduce((sum, t) => sum - t.amount, 0),
-  );
+/**
+ * Average monthly funding over the last three months, from the ledger.
+ * Deliberately not rounded to cents — rounding here compounds through the
+ * months-remaining division and turns an exact 9 into 10.
+ */
+export function goalPace(goal: Goal, transactions: Transaction[], key: string = monthKey()): number {
+  const window = [0, 1, 2].map((back) => shiftMonthKey(key, -back));
+  const total = transactions
+    .filter((t) => t.goalId === goal.id && window.some((k) => isInMonth(t.date, k)))
+    .reduce((sum, t) => sum - t.amount, 0);
+  return Math.max(0, total) / window.length;
 }
+
+export interface GoalOutlook {
+  /** Dollars a month it is actually getting. */
+  pace: number;
+  /** Dollars a month it needs to hit its target date, or null when there isn't one. */
+  required: number | null;
+  /** Months at the current pace, or null when nothing is moving. */
+  monthsAtPace: number | null;
+  onTrack: boolean;
+  /** The line shown on goal cards — computed, never stored. */
+  eta: string;
+}
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
 
 /**
- * Net change in the family stash this month. Every transaction is a signed
- * account movement, so the sum of them is the change — income in, spending and
- * transfers out, and anything a closed goal handed back.
+ * Everything a goal card needs to say about timing. Derived from the funding
+ * ledger and the target date, so it can never go stale the way stored text does.
  */
-export function stashChangeThisMonth(transactions: Transaction[], key: string): number {
-  return toCents(
-    transactions.filter((t) => isInMonth(t.date, key)).reduce((sum, t) => sum + t.amount, 0),
-  );
+export function goalOutlook(
+  goal: Goal,
+  transactions: Transaction[],
+  key: string = monthKey(),
+): GoalOutlook {
+  const left = remaining(goal);
+  const pace = goalPace(goal, transactions, key);
+  // The epsilon absorbs float noise so an exact 9 months doesn't round to 10.
+  const monthsAtPace = pace > 0 ? Math.max(1, Math.ceil(left / pace - 1e-9)) : null;
+
+  if (left === 0) {
+    return { pace, required: null, monthsAtPace: 0, onTrack: true, eta: 'Funded' };
+  }
+
+  if (goal.targetDate) {
+    const monthsLeft = monthsUntil(goal.targetDate, key);
+    const required = monthsLeft > 0 ? toCents(left / monthsLeft) : left;
+    const onTrack = pace >= required;
+    const target = new Date(`${goal.targetDate}T00:00:00`);
+    const by = MONTH_NAMES[target.getMonth()];
+    return {
+      pace,
+      required,
+      monthsAtPace,
+      onTrack,
+      eta: monthsLeft === 0
+        ? 'Due now'
+        : onTrack
+          ? `On track for ${by}`
+          : `Behind — needs $${Math.ceil(required).toLocaleString('en-US')} a month`,
+    };
+  }
+
+  if (monthsAtPace === null) {
+    return { pace, required: null, monthsAtPace: null, onTrack: false, eta: 'Just started' };
+  }
+
+  return {
+    pace,
+    required: null,
+    monthsAtPace,
+    onTrack: true,
+    eta: monthsAtPace === 1 ? 'About a month away' : `About ${monthsAtPace} months away`,
+  };
 }
 
-/* ---- Bills ------------------------------------------------------------ */
+/* ---- Bills ------------------------------------------------------------- */
 
 /** The charge that settled this bill this month, if it has landed yet. */
 export function billPayment(
@@ -93,11 +196,9 @@ export function billPayment(
 export interface BillStatus {
   bill: Bill;
   paid: boolean;
-  /** The transaction that paid it, when it has landed. */
   payment?: Transaction;
 }
 
-/** Every bill with whether it has been paid this month, due-day order. */
 export function billStatuses(bills: Bill[], transactions: Transaction[], key: string): BillStatus[] {
   return bills
     .slice()
@@ -112,7 +213,6 @@ export function billsTotal(bills: Bill[]): number {
   return toCents(bills.reduce((sum, b) => sum + b.amount, 0));
 }
 
-/** What the bills have actually taken out of the account this month. */
 export function billsPaidThisMonth(bills: Bill[], transactions: Transaction[], key: string): number {
   return toCents(
     billStatuses(bills, transactions, key)
@@ -121,28 +221,19 @@ export function billsPaidThisMonth(bills: Bill[], transactions: Transaction[], k
   );
 }
 
-/* ---- Cash flow -------------------------------------------------------- */
+/* ---- Cash flow --------------------------------------------------------- */
 
 export interface CashFlow {
-  /** Everything that came in. */
   in: number;
-  /** Bills that have been paid. */
   bills: number;
-  /** Spending that isn't a recurring bill. */
   everyday: number;
-  /** Money moved into goals and kid stashes, net of anything moved back out. */
+  /** Into goals and kid stashes, net of anything moved back out. */
   moved: number;
-  /** in − bills − everyday − moved. */
   leftOver: number;
-  /** Bills still to come this month. */
   upcoming: number;
 }
 
-export function cashFlow(
-  transactions: Transaction[],
-  bills: Bill[],
-  key: string,
-): CashFlow {
+export function cashFlow(transactions: Transaction[], bills: Bill[], key: string): CashFlow {
   const income = incomeThisMonth(transactions, key);
   const spent = spentThisMonth(transactions, key);
   const billsPaid = billsPaidThisMonth(bills, transactions, key);
@@ -167,14 +258,14 @@ export function cashFlow(
   };
 }
 
-/** Planned vs actual for every category on the plan, plus anything spent off-plan. */
+/* ---- Budget plan ------------------------------------------------------- */
+
 export interface CategoryLine {
   name: string;
   planned: number;
   actual: number;
   /** planned − actual; negative means over. */
   left: number;
-  /** True when the category has spending but no plan. */
   unplanned: boolean;
 }
 
@@ -197,4 +288,40 @@ export function categoryLines(
 
 export function plannedTotal(plan: Record<string, number>): number {
   return toCents(Object.values(plan).reduce((sum, n) => sum + n, 0));
+}
+
+/* ---- Chores and allowance ---------------------------------------------- */
+
+/** A recurring chore from an earlier week is open again. */
+export function choreStatus(chore: Chore, now: Date = new Date()): Chore['status'] {
+  if (chore.weekKey === weekKey(now)) return chore.status;
+  return chore.recurring ? 'open' : chore.status;
+}
+
+export function choresForKid(chores: Chore[], kidId: string, now: Date = new Date()): Chore[] {
+  return chores
+    .filter((c) => c.kidId === kidId)
+    .filter((c) => c.recurring || choreStatus(c, now) !== 'approved');
+}
+
+/** Everything waiting on a parent right now. */
+export function choresAwaitingApproval(chores: Chore[], now: Date = new Date()): Chore[] {
+  return chores.filter((c) => choreStatus(c, now) === 'submitted');
+}
+
+/** What a kid has actually been paid for this week. */
+export function earnedThisWeek(chores: Chore[], kidId: string, now: Date = new Date()): number {
+  return toCents(
+    chores
+      .filter((c) => c.kidId === kidId && c.weekKey === weekKey(now) && c.status === 'approved')
+      .reduce((sum, c) => sum + c.reward, 0),
+  );
+}
+
+/** True when this kid's allowance hasn't been paid for the current period. */
+export function allowanceDue(kid: User, now: Date = new Date()): boolean {
+  if (!kid.allowance || kid.allowance <= 0) return false;
+  const cadence = kid.allowanceCadence ?? 'weekly';
+  const current = cadence === 'weekly' ? weekKey(now) : monthKey(now);
+  return kid.allowanceLastPaid !== current;
 }

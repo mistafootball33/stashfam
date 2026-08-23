@@ -65,3 +65,60 @@ export function dueLabel(dueDay: number, today: Date = new Date()): string {
   if (diff === -1) return '1 day late';
   return `${Math.abs(diff)} days late`;
 }
+
+/* ---- Month arithmetic -------------------------------------------------- */
+
+/** The month key `offset` months from `from` — negative for the past. */
+export function shiftMonthKey(key: string, offset: number): string {
+  const [year, month] = key.split('-').map(Number);
+  const d = new Date(year, month - 1 + offset, 1);
+  return monthKey(d);
+}
+
+/** "August 2026" from a month key. */
+export function monthKeyLabel(key: string): string {
+  const [year, month] = key.split('-').map(Number);
+  return monthLabel(new Date(year, month - 1, 1));
+}
+
+/** "August" from a month key. */
+export function monthKeyName(key: string): string {
+  const [year, month] = key.split('-').map(Number);
+  return monthName(new Date(year, month - 1, 1));
+}
+
+/** A date inside the month `offset` months back, clamped so nothing is in the future. */
+export function dayInMonth(offset: number, day: number, today: Date = new Date()): string {
+  const target = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  let chosen = Math.min(Math.max(1, day), lastDay);
+  if (offset === 0) chosen = Math.min(chosen, today.getDate());
+  const d = new Date(target.getFullYear(), target.getMonth(), chosen);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Whole months from `key` until `isoDate`, at least 0. */
+export function monthsUntil(isoDate: string, key: string = monthKey()): number {
+  const [fromYear, fromMonth] = key.split('-').map(Number);
+  const target = new Date(`${isoDate}T00:00:00`);
+  const months = (target.getFullYear() - fromYear) * 12 + (target.getMonth() + 1 - fromMonth);
+  return Math.max(0, months);
+}
+
+/* ---- Weeks ------------------------------------------------------------- */
+
+/** "2026-W34" — chores reset when this changes. */
+export function weekKey(date: Date = new Date()): string {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  // ISO weeks run Monday–Sunday and belong to the year holding their Thursday.
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const week = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+}
+
+/** The period key an allowance cadence is measured in. */
+export function periodKey(cadence: 'weekly' | 'monthly', date: Date = new Date()): string {
+  return cadence === 'weekly' ? weekKey(date) : monthKey(date);
+}
