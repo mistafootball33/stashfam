@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build notes — Stashfam handoff</title>
+<meta name="description" content="How Stashfam is put together: stack, how to run it, the data model, the money invariants, the move engine, the test suite and what isn't done.">
+<link rel="stylesheet" href="assets/handoff.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav__inner">
+    <a class="nav__wordmark" href="index.html">stashfam</a>
+    <nav class="nav__links" aria-label="Handoff">
+      <a href="index.html">Overview</a>
+      <a href="index.html#screens">Screens</a>
+      <a href="design.html">Design system</a>
+      <a href="build.html" aria-current="page">Build notes</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--secondary btn--sm" href="https://github.com/mistafootball33/stashfam">Repo</a>
+      <a class="btn btn--primary btn--sm" href="#run">Run it</a>
+    </div>
+  </div>
+</header>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="eyebrow">Build notes</div>
+    <h1 class="h1" style="margin-top:12px;font-size:clamp(30px,4vw,44px)">How this thing is put together</h1>
+    <p class="lede" style="margin-top:14px">
+      Read the money rules before you change anything that touches a balance. Everything else you can
+      pick up as you go.
+    </p>
+  </div>
+</section>
+
+<!-- ---- At a glance ------------------------------------------------------ -->
+<section class="section section--tight section--sunken" id="stack">
+  <div class="wrap">
+    <h2 class="h2">At a glance</h2>
+    <div class="table-wrap" style="margin-top:20px">
+      <table class="spec">
+        <caption class="visually-hidden">Stack summary</caption>
+        <tbody>
+          <tr><td>Stack</td><td>React 18 &middot; TypeScript (strict) &middot; Vite 5 &middot; React Router 6</td></tr>
+          <tr><td>Styling</td><td>Plain CSS on the design system&rsquo;s custom properties. No Tailwind, no CSS-in-JS.</td></tr>
+          <tr><td>State</td><td>One React context. No Redux, no Zustand.</td></tr>
+          <tr><td>Storage</td><td><code>localStorage</code>, key <code>stashfam:data:v3</code>. No backend.</td></tr>
+          <tr><td>Icons</td><td><code>lucide-react</code>, 1.75px stroke, <code>currentColor</code></td></tr>
+          <tr><td>Tests</td><td>Vitest + Testing Library + jsdom &middot; 60 tests, 4 files</td></tr>
+          <tr><td>Runtime deps</td><td>4 &mdash; react, react-dom, react-router-dom, lucide-react</td></tr>
+          <tr><td>Bundle</td><td>~315 KB JS / ~43 KB CSS, around 100 KB gzipped</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Run -------------------------------------------------------------- -->
+<section class="section" id="run">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">Run it</h2>
+      <p class="lede">Node 18 or newer. No environment variables, no services, nothing to configure.</p>
+    </div>
+
+    <div class="section__body grid grid--2">
+      <div>
+        <pre class="code"><span class="c"># from the folder with package.json</span>
+npm install
+npm run dev</pre>
+        <p class="feature__body" style="margin-top:14px">
+          Opens on <code>http://localhost:5173</code>. The Rivera family seeds itself on first load.
+        </p>
+
+        <pre class="code" style="margin-top:20px">npm test          <span class="c"># 60 tests, about a second</span>
+npm run typecheck <span class="c"># tsc --noEmit</span>
+npm run build     <span class="c"># typecheck, then build to dist/</span>
+npm run preview   <span class="c"># serve the production build</span></pre>
+      </div>
+
+      <div class="card">
+        <div class="h4">Demo accounts</div>
+        <p class="feature__body" style="margin-top:6px">
+          Listed on the login screen and fillable in one click. Password is <code>stashfam</code> for
+          all four.
+        </p>
+        <div class="table-wrap" style="margin-top:14px;box-shadow:none">
+          <table class="spec">
+            <caption class="visually-hidden">Demo accounts</caption>
+            <tbody>
+              <tr><td>Sam</td><td><code>sam@rivera.family</code> &middot; parent</td></tr>
+              <tr><td>Dana</td><td><code>dana@rivera.family</code> &middot; parent</td></tr>
+              <tr><td>Maya</td><td><code>maya@rivera.family</code> &middot; kid, age 11</td></tr>
+              <tr><td>Leo</td><td><code>leo@rivera.family</code> &middot; kid, age 8</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="feature__body" style="margin-top:14px">
+          Settings &rarr; <strong>Reset demo data</strong> puts everything back. Settings &rarr;
+          <strong>Download a backup</strong> saves it first.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Architecture ------------------------------------------------------ -->
+<section class="section section--sunken" id="architecture">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">Where things live</h2>
+      <p class="lede">
+        Every action that moves money is in one file. If a balance changed and you don&rsquo;t know
+        why, it happened in <code>StashfamProvider.tsx</code>.
+      </p>
+    </div>
+
+    <div class="section__body grid grid--2" style="align-items:start">
+      <pre class="code">src/
+  components/      <span class="c">16 primitives + 3 additions</span>
+    core/          <span class="c">Button IconButton Badge Tag Card Tabs</span>
+    forms/         <span class="c">Input Select Checkbox Radio Switch</span>
+    feedback/      <span class="c">Dialog Toast Tooltip GoalMeter MoveCard</span>
+  lib/
+    money.ts       <span class="c">every format and every rounding</span>
+    moveEngine.ts  <span class="c">the seven rules</span>
+    selectors.ts   <span class="c">all derived figures</span>
+    dates.ts       <span class="c">month keys, week keys, due dates</span>
+  routes/
+    app/           <span class="c">shell + the nine product screens</span>
+    auth/          <span class="c">login, signup</span>
+    marketing/     <span class="c">the in-app homepage</span>
+  state/
+    StashfamProvider.tsx  <span class="c">every write lives here</span>
+    persistence.ts        <span class="c">the store interface</span>
+    seed.ts               <span class="c">the Rivera family</span>
+    types.ts              <span class="c">the domain</span>
+  styles/
+    tokens/        <span class="c">copied verbatim from design_reference</span>
+    *.css          <span class="c">global, components, app, site, auth, report</span>
+
+design_reference/  <span class="c">the original design bundle, untouched</span>
+handoff/           <span class="c">this site</span></pre>
+
+      <div class="stack-4">
+        <div class="card">
+          <div class="h4">The shape of it</div>
+          <p class="feature__body" style="margin-top:8px">
+            Screens read from context and call actions. Actions live in the provider and are the only
+            place <code>setData</code> is called. Selectors are pure functions over whatever list you
+            hand them, which is why they are cheap to test.
+          </p>
+        </div>
+        <div class="card">
+          <div class="h4">Styling</div>
+          <p class="feature__body" style="margin-top:8px">
+            The reference prototypes use inline style objects. Those values were transcribed
+            one-for-one into stylesheets, with hover, press and focus moved to real pseudo-classes.
+            Paddings, radii and font sizes match the reference exactly.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Data model -------------------------------------------------------- -->
+<section class="section" id="data">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">The data model</h2>
+      <p class="lede">
+        One JSON blob in <code>localStorage</code>. Ten collections, all flat, all joined by id.
+        Defined in <code>src/state/types.ts</code>.
+      </p>
+    </div>
+
+    <div class="section__body table-wrap">
+      <table class="spec">
+        <caption class="visually-hidden">Domain entities</caption>
+        <thead><tr><th>Entity</th><th>What it holds</th></tr></thead>
+        <tbody>
+          <tr><td>Family</td><td>Name, plan, monthly budget, and the per-category plan the move engine compares against.</td></tr>
+          <tr><td>User</td><td>Parent or kid. Kids also carry age, allowance and cadence. Passwords in the clear &mdash; demo only.</td></tr>
+          <tr><td>Account</td><td>checking, savings or kid. A kid stash is owned by exactly one user.</td></tr>
+          <tr><td>Transaction</td><td>A signed movement on <em>one</em> account. Optionally tagged with a <code>goalId</code> or a <code>transferId</code>.</td></tr>
+          <tr><td>Goal</td><td>Target, current, owner, optional target date. No stored ETA &mdash; that is computed.</td></tr>
+          <tr><td>Bill</td><td>A recurring charge with a due day and a category. Paid is derived, not stored.</td></tr>
+          <tr><td>Chore</td><td>Belongs to a kid. Carries a status and the week that status belongs to.</td></tr>
+          <tr><td>Move</td><td>One per family per month. Carries a <code>kind</code> saying what accepting it does.</td></tr>
+          <tr><td>Lesson</td><td>The money lesson shown in a kid&rsquo;s view.</td></tr>
+          <tr><td>sessionUserId</td><td>Who is signed in. That is the whole session model.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Money rules -------------------------------------------------------- -->
+<section class="section section--brand" id="money">
+  <div class="wrap">
+    <div class="section__head">
+      <div class="eyebrow eyebrow--on-brand">Read this part</div>
+      <h2 class="h2" style="margin-top:12px">Three rules about money</h2>
+      <p class="lede">
+        Each of these was a real bug before it was a rule. Two of them were caught by the test suite
+        the day they were introduced.
+      </p>
+    </div>
+
+    <div class="section__body grid grid--3">
+      <div class="card" style="color:var(--text-body)">
+        <div class="badge badge--danger">1</div>
+        <div class="feature__title">Family figures come from <code>ledger</code>, never <code>transactions</code></div>
+        <p class="feature__body">
+          Allowance is double-entry &mdash; checking goes down, the kid&rsquo;s stash goes up. Sum the
+          raw list and you count both halves, which made the stash change read +$358 instead of +$340.
+          <code>ledger</code> is the same list filtered to the family&rsquo;s own accounts. The provider
+          exposes it so no screen has to remember.
+        </p>
+      </div>
+
+      <div class="card" style="color:var(--text-body)">
+        <div class="badge badge--danger">2</div>
+        <div class="feature__title">Round for display, never before dividing</div>
+        <p class="feature__body">
+          Goal pace is an average. Rounding it to cents &mdash; 400&divide;3 becoming 133.33 &mdash;
+          compounds through the months-remaining division and turns an exact 9 months into 10.
+          <code>goalPace()</code> returns the unrounded figure on purpose. Round at the edge, in
+          <code>money.ts</code>.
+        </p>
+      </div>
+
+      <div class="card" style="color:var(--text-body)">
+        <div class="badge badge--danger">3</div>
+        <div class="feature__title">Every transaction belongs to one account</div>
+        <p class="feature__body">
+          A transfer is two rows sharing a <code>transferId</code>, so the stash nets to zero and both
+          halves delete together. A goal contribution is one row, because goals aren&rsquo;t accounts.
+          Keep that and the books balance on their own.
+        </p>
+      </div>
+    </div>
+
+    <div class="section__body">
+      <div class="card" style="color:var(--text-body)">
+        <div class="h4">The invariant the tests hold you to</div>
+        <p class="feature__body" style="margin-top:8px">
+          For the seeded month: money in, less bills, less everyday spending, less what moved into
+          goals, equals what the family stash gained. If a change breaks this,
+          <code>src/state/seed.test.ts</code> fails before it ships.
+        </p>
+        <pre class="code" style="margin-top:14px">$3,322.00  <span class="c">in</span>
+ -$1,363.00  <span class="c">bills</span>
+ -$1,551.00  <span class="c">everyday</span>
+ -$68.00     <span class="c">into goals and kid stashes</span>
+ <span class="k">= +$340.00</span>  <span class="c">— the same figure the dashboard shows</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Move engine -------------------------------------------------------- -->
+<section class="section" id="engine">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">The move engine</h2>
+      <p class="lede">
+        <code>src/lib/moveEngine.ts</code>. Pure function in, one suggestion out. Rules run in
+        priority order and the first match wins &mdash; there is never a list of moves.
+      </p>
+    </div>
+
+    <div class="section__body table-wrap">
+      <table class="spec">
+        <caption class="visually-hidden">Move engine rules in priority order</caption>
+        <thead><tr><th style="width:52px">#</th><th>Fires when</th><th>Move</th><th style="width:96px">Kind</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Spending is over the monthly budget</td><td>Trim the worst category next month</td><td><code>trim</code></td></tr>
+          <tr><td>2</td><td>A category came in at least $40 under plan</td><td>Shift the difference to the nearest family goal</td><td><code>goal</code></td></tr>
+          <tr><td>3</td><td>A dated goal is behind its own schedule</td><td>Add the monthly shortfall</td><td><code>goal</code></td></tr>
+          <tr><td>4</td><td>A kid goal is past 50% with $80 or less to go</td><td>Finish it</td><td><code>goal</code></td></tr>
+          <tr><td>5</td><td>The emergency fund is short</td><td>Move a sixth of what&rsquo;s missing</td><td><code>goal</code></td></tr>
+          <tr><td>6</td><td>Checking holds more than two months of spending</td><td>Sweep half the excess into savings</td><td><code>transfer</code></td></tr>
+          <tr><td>7</td><td>Nothing pressing</td><td>Keep the top goal moving</td><td><code>goal</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section__body grid grid--2">
+      <div class="card">
+        <div class="h4">What accepting one does</div>
+        <p class="feature__body" style="margin-top:8px">
+          Every suggestion carries a <code>kind</code>. <code>goal</code> funds the goal from the right
+          account &mdash; checking for a family goal, the kid&rsquo;s own stash for theirs.
+          <code>transfer</code> moves money between two accounts. <code>trim</code> lowers that
+          category&rsquo;s plan. <code>none</code> is an acknowledgement with nothing to execute.
+        </p>
+        <p class="feature__body" style="margin-top:10px">
+          A test asserts that every rule names what it touches, so a move that looks actionable and
+          isn&rsquo;t can&rsquo;t get added by accident.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="h4">Month handling</div>
+        <p class="feature__body" style="margin-top:8px">
+          One move per family per month, generated on first sight and then persisted &mdash; so
+          accepting or skipping sticks. Past moves stay on the record and show up in Reports.
+        </p>
+        <p class="feature__body" style="margin-top:10px">
+          Renaming or deleting a goal clears that month&rsquo;s <em>open</em> move so the engine words
+          a fresh one. Moves already made or skipped are history and stay put.
+        </p>
+      </div>
+    </div>
+
+    <div class="callout callout--warn" style="margin-top:24px">
+      <div class="callout__title">Extending it</div>
+      <p class="callout__body">
+        Add a rule as another early return in <code>suggestMove()</code>, in the position its urgency
+        earns. Give it a <code>kind</code> and handle that kind in <code>acceptMove()</code>. Then add
+        a case to <code>src/lib/moveEngine.test.ts</code> &mdash; the existing tests construct whatever
+        state a rule needs, so there is a pattern to copy.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Seed --------------------------------------------------------------- -->
+<section class="section section--sunken" id="seed">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">The seed data, and why it&rsquo;s fussy</h2>
+      <p class="lede">
+        The design reference hardcoded its figures. This build computes them &mdash; so the seed was
+        reverse-engineered until the arithmetic landed on the same numbers.
+      </p>
+    </div>
+
+    <div class="section__body grid grid--2" style="align-items:start">
+      <div class="card">
+        <div class="h4">The numbers that have to hold</div>
+        <div class="table-wrap" style="margin-top:12px;box-shadow:none">
+          <table class="spec">
+            <caption class="visually-hidden">Seeded figures</caption>
+            <tbody>
+              <tr><td>Family stash</td><td class="money">$12,480.50</td></tr>
+              <tr><td>Change this month</td><td class="money">+$340.00</td></tr>
+              <tr><td>Spent</td><td class="money">$2,914.00 of $3,600</td></tr>
+              <tr><td>Kids&rsquo; stashes</td><td class="money">$214.00 &mdash; Maya $142, Leo $72</td></tr>
+              <tr><td>The move</td><td>Shift $120 to the vacation fund</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stack-4">
+        <div class="card">
+          <div class="h4">Where $120 comes from</div>
+          <p class="feature__body" style="margin-top:8px">
+            Groceries are planned at $860 and came in at $742.18. That is $117.82 under, which rounds
+            to $120 on the engine&rsquo;s $10 step. Change any grocery transaction and the headline
+            move changes with it.
+          </p>
+        </div>
+        <div class="card">
+          <div class="h4">It&rsquo;s dated relative to today</div>
+          <p class="feature__body" style="margin-top:8px">
+            Transactions are placed in the current month and the two before it, so there is always
+            history to look at. A test runs the seed at six different simulated dates across a year and
+            checks the figures still reconcile and the headline goal still reads on track.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout--stop" style="margin-top:24px">
+      <div class="callout__title">If you edit the seed</div>
+      <p class="callout__body">
+        Change one amount and the headline figures drift. Adjust the whole set together and run
+        <code>npm test</code> &mdash; <code>src/state/seed.test.ts</code> asserts every number above,
+        so a careless edit fails the suite instead of shipping.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Routes ------------------------------------------------------------- -->
+<section class="section" id="routes">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">Routes</h2>
+      <p class="lede">
+        Kids can only reach <code>/app/me</code> and <code>/app/learn</code>. Every parent route
+        redirects them back.
+      </p>
+    </div>
+
+    <div class="section__body table-wrap">
+      <table class="spec">
+        <caption class="visually-hidden">Application routes</caption>
+        <thead><tr><th style="width:200px">Route</th><th>What&rsquo;s there</th><th style="width:90px">Who</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>Marketing homepage &mdash; hero, features, pricing</td><td>Public</td></tr>
+          <tr><td><code>/login</code> <code>/signup</code></td><td>Auth. Signup creates a new empty family.</td><td>Public</td></tr>
+          <tr><td><code>/design-system</code></td><td>Live specimen page for every primitive</td><td>Public</td></tr>
+          <tr><td><code>/app</code></td><td>Family dashboard</td><td>Parent</td></tr>
+          <tr><td><code>/app/goals</code></td><td>Create, edit, fund and close goals</td><td>Parent</td></tr>
+          <tr><td><code>/app/budget</code></td><td>Budget tracker, bills, money in and out</td><td>Parent</td></tr>
+          <tr><td><code>/app/accounts</code></td><td>Accounts, transfers, the full ledger</td><td>Parent</td></tr>
+          <tr><td><code>/app/family</code></td><td>People, jobs, allowance, approvals</td><td>Parent</td></tr>
+          <tr><td><code>/app/kid/:kidId</code></td><td>A kid&rsquo;s view, opened by a parent</td><td>Parent</td></tr>
+          <tr><td><code>/app/report</code></td><td>Printable monthly report</td><td>Parent</td></tr>
+          <tr><td><code>/app/settings</code></td><td>Family, automation, plan, backup, reset</td><td>Parent</td></tr>
+          <tr><td><code>/app/me</code></td><td>Where a signed-in kid lands</td><td>Kid</td></tr>
+          <tr><td><code>/app/learn</code></td><td>Lessons &mdash; different content per role</td><td>Both</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Tests -------------------------------------------------------------- -->
+<section class="section section--sunken" id="tests">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">The test suite</h2>
+      <p class="lede">
+        60 tests, about a second to run. They cover the arithmetic, not the pixels &mdash; which is
+        where the expensive mistakes are.
+      </p>
+    </div>
+
+    <div class="section__body grid grid--4">
+      <div class="card">
+        <div class="money" style="font-size:28px;font-weight:600">26</div>
+        <div class="feature__body" style="margin-top:4px"><code>StashfamProvider</code> &mdash; round trips through a real mount: accept a move, close a goal, transfer, pay a bill then undo, approve a chore, remove a member, export and re-import.</div>
+      </div>
+      <div class="card">
+        <div class="money" style="font-size:28px;font-weight:600">15</div>
+        <div class="feature__body" style="margin-top:4px"><code>seed</code> &mdash; the reference figures, the two months of history, and the year-round date check.</div>
+      </div>
+      <div class="card">
+        <div class="money" style="font-size:28px;font-weight:600">13</div>
+        <div class="feature__body" style="margin-top:4px"><code>moveEngine</code> &mdash; every rule, the goal outlooks, and fund naming.</div>
+      </div>
+      <div class="card">
+        <div class="money" style="font-size:28px;font-weight:600">6</div>
+        <div class="feature__body" style="margin-top:4px"><code>money</code> &mdash; formatting, parsing what people actually type, and cent drift.</div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:24px">
+      <div class="callout__title">Testing the provider</div>
+      <p class="callout__body">
+        <code>src/state/testHarness.tsx</code> mounts the real provider against an in-memory store and
+        hands back a live handle to the context. Tests exercise the same code paths the app does, so a
+        passing suite means the balances actually land where they should.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Gaps --------------------------------------------------------------- -->
+<section class="section" id="gaps">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">What isn&rsquo;t done</h2>
+      <p class="lede">
+        In the order I&rsquo;d tackle them. The first one is a decision, not a task.
+      </p>
+    </div>
+
+    <div class="section__body stack-4">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="h4">1. No server, so no multi-device</div>
+          <span class="badge badge--danger">Decision needed</span>
+        </div>
+        <p class="feature__body" style="margin-top:8px">
+          Data never leaves the browser. Two parents on two devices are two unrelated families, which
+          contradicts the product&rsquo;s own promise. Everything already goes through the
+          <code>StashfamStore</code> interface in <code>src/state/persistence.ts</code> &mdash; four
+          methods, with localStorage as one implementation. A remote adapter needs the same four, an
+          async <code>load</code>, auth and conflict handling. Nothing above that line changes.
+        </p>
+        <p class="feature__body" style="margin-top:10px">
+          Cross-tab sync already works through the <code>storage</code> event, so same-browser tabs
+          stay in step today.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="h4">2. Auth is demo-grade</div>
+          <span class="badge badge--goal">Blocks launch</span>
+        </div>
+        <p class="feature__body" style="margin-top:8px">
+          Passwords sit in localStorage in the clear. No hashing, no sessions, no reset flow, no email
+          verification. This goes with the server decision &mdash; don&rsquo;t build it twice.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="h4">3. Transactions are entered by hand</div>
+          <span class="badge badge--info">Next feature</span>
+        </div>
+        <p class="feature__body" style="margin-top:8px">
+          No bank aggregator, no CSV import. For a real family this is the difference between using it
+          and not. CSV import is the cheap version and would land in a day; an aggregator is a vendor
+          contract and a compliance conversation.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="h4">4. Nothing is behind the pricing table</div>
+          <span class="badge badge--info">Next feature</span>
+        </div>
+        <p class="feature__body" style="margin-top:8px">
+          Tiers and prices came from the design handoff as placeholders. No payment processing, and the
+          plan a family picks in Settings gates nothing.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="h4">5. Accessibility hasn&rsquo;t been audited</div>
+          <span class="badge badge--neutral">Known</span>
+        </div>
+        <p class="feature__body" style="margin-top:8px">
+          Focus rings, labels, roles and keyboard handling were built in as the design system requires,
+          and dialogs close on Escape. But no screen reader pass has been done and dialogs don&rsquo;t
+          trap focus &mdash; tab can walk out of an open dialog. Worth a proper audit before launch.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="h4">6. Two deliberate deviations from the reference</div>
+          <span class="badge badge--neutral">By choice</span>
+        </div>
+        <p class="feature__body" style="margin-top:8px">
+          The marketing nav has three links instead of four &mdash; the reference&rsquo;s
+          &ldquo;Learn&rdquo; link had nowhere to go on a page that is hero, features and pricing. And
+          footer links with no page render as plain text rather than <code>href="#"</code>. Both to
+          avoid shipping dead controls. Goal ETAs also read differently from the prototype because
+          they&rsquo;re computed from real funding pace instead of hand-written.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Deploy ------------------------------------------------------------- -->
+<section class="section section--sunken" id="deploy">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">Deploying</h2>
+      <p class="lede">Two separate things ship here. They don&rsquo;t have to go to the same place.</p>
+    </div>
+
+    <div class="section__body grid grid--2">
+      <div class="card">
+        <div class="h4">The app</div>
+        <p class="feature__body" style="margin-top:8px">
+          <code>npm run build</code> writes a static bundle to <code>dist/</code>. Any static host
+          works. One requirement: it&rsquo;s a single-page app, so the host has to rewrite unknown
+          paths to <code>index.html</code> or deep links 404.
+        </p>
+        <pre class="code" style="margin-top:14px">npm run build
+<span class="c"># upload dist/ — with an SPA fallback to index.html</span></pre>
+      </div>
+
+      <div class="card">
+        <div class="h4">This handoff site</div>
+        <p class="feature__body" style="margin-top:8px">
+          Plain HTML and CSS with no build step. Upload the <code>handoff/</code> folder as-is, or open
+          <code>index.html</code> straight off disk &mdash; it works either way. Fonts come from Google
+          Fonts, so offline it falls back to system faces.
+        </p>
+        <p class="feature__body" style="margin-top:10px">
+          Once the app is hosted somewhere, put its URL in the nav of all three pages. There&rsquo;s a
+          comment marking the spot in each file.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div>
+      <div class="footer__wordmark">stashfam</div>
+      <p class="footer__blurb">
+        Building wealth isn&rsquo;t something you do alone. It&rsquo;s something you do as a fam.
+      </p>
+    </div>
+    <div>
+      <div class="footer__head">Handoff</div>
+      <div class="footer__links">
+        <a href="index.html">Overview</a>
+        <a href="index.html#screens">Screens</a>
+        <a href="design.html">Design system</a>
+        <a href="build.html">Build notes</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer__head">Source</div>
+      <div class="footer__links">
+        <a href="https://github.com/mistafootball33/stashfam">GitHub repo</a>
+        <a href="#run">Run it locally</a>
+        <a href="#gaps">Known gaps</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer__fine">
+    Figures on this page were taken from the build at the time it was written. Run
+    <code>npm test</code> to confirm they still hold.
+  </div>
+</footer>
+
+</body>
+</html>

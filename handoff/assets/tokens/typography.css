@@ -1,0 +1,15 @@
+:root{
+--font-display:"Bricolage Grotesque",Georgia,serif;
+--font-body:"Instrument Sans",-apple-system,"Segoe UI",sans-serif;
+--font-mono:"Spline Sans Mono","SF Mono",monospace;
+--text-hero:clamp(40px,5vw,64px);--text-h1:36px;--text-h2:28px;--text-h3:22px;--text-h4:18px;
+--text-lg:17px;--text-md:15px;--text-sm:13px;--text-xs:11.5px;
+--num-lg:32px;--num-md:22px;
+--weight-display:700;--weight-heading:600;--weight-body:400;--weight-medium:500;--weight-bold:600;
+--leading-tight:1.12;--leading-snug:1.3;--leading-body:1.55;
+--tracking-display:-0.02em;--tracking-caps:0.08em;
+}
+body{font-family:var(--font-body);color:var(--text-body);font-size:var(--text-md);line-height:var(--leading-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:var(--tracking-display);line-height:var(--leading-tight);font-weight:var(--weight-display)}
+a{color:var(--text-brand);text-decoration:none}
+a:hover{color:var(--green-500)}

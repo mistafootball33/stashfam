@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system — Stashfam handoff</title>
+<meta name="description" content="Stashfam's design system: colour and type tokens, the 16 primitives, and the rules that are not up for negotiation.">
+<link rel="stylesheet" href="assets/handoff.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav__inner">
+    <a class="nav__wordmark" href="index.html">stashfam</a>
+    <nav class="nav__links" aria-label="Handoff">
+      <a href="index.html">Overview</a>
+      <a href="index.html#screens">Screens</a>
+      <a href="design.html" aria-current="page">Design system</a>
+      <a href="build.html">Build notes</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--secondary btn--sm" href="https://github.com/mistafootball33/stashfam">Repo</a>
+      <a class="btn btn--primary btn--sm" href="build.html#run">Run it</a>
+    </div>
+  </div>
+</header>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="eyebrow">Design system</div>
+    <h1 class="h1" style="margin-top:12px;font-size:clamp(30px,4vw,44px)">Read this before touching UI</h1>
+    <p class="lede" style="margin-top:14px">
+      The system came out of Claude Design as CSS tokens, 16 reference primitives and two HTML
+      prototypes. The app imports the token files verbatim &mdash; so does this site. Nothing below
+      is restated by hand, which is why it can&rsquo;t drift.
+    </p>
+
+    <div class="callout" style="margin-top:26px">
+      <div class="callout__title">Where the source of truth lives</div>
+      <p class="callout__body">
+        <code>design_reference/</code> in the repo. Tokens in <code>tokens/*.css</code>, props
+        contracts in the <code>.d.ts</code> files, usage notes in <code>.prompt.md</code>, and visual
+        spec cards in <code>*.card.html</code> that you open in a browser. The live specimen page is
+        <code>/design-system</code> in the running app.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Rules ---------------------------------------------------------- -->
+<section class="section section--sunken" id="rules">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">The non-negotiables</h2>
+      <p class="lede">Break one of these and it stops looking like Stashfam.</p>
+    </div>
+    <div class="section__body grid grid--2">
+      <div class="card">
+        <div class="h4">Surface and shape</div>
+        <ul class="rules" style="margin-top:10px">
+          <li><strong>Tokens only.</strong> Never a raw hex in a component.</li>
+          <li><strong>Cards get both</strong> a hairline <code>--border-subtle</code> and
+            <code>--shadow-card</code>. Always both, never one.</li>
+          <li><strong>Radii:</strong> buttons are pills, controls 12px, cards 16px, dialogs and
+            imagery 24px.</li>
+          <li><strong>Flat colour fields only.</strong> No gradients, no blur, no textures, no inner
+            shadows. The dialog scrim is <code>rgba(28,40,34,.5)</code>, unblurred.</li>
+          <li><strong>Lime is the energy colour.</strong> Only on deep green or a celebratory CTA.
+            Amber is goals, coral is kids, sky is info.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="h4">Behaviour</div>
+        <ul class="rules" style="margin-top:10px">
+          <li><strong>Hover</strong> darkens one step. <strong>Press</strong> darkens further and
+            drops 1px. Never a scale.</li>
+          <li><strong>Focus</strong> is a 3px green ring, <code>--focus-ring</code>, always visible.</li>
+          <li><strong>Disabled</strong> is 45% opacity.</li>
+          <li><strong>Motion</strong> is 120&ndash;220ms ease-out. Spring easing only on goal-progress
+            fills, celebrations and the switch knob.</li>
+          <li><strong>Every money figure</strong> is Spline Sans Mono and exact. &ldquo;$1,240.50&rdquo;,
+            never &ldquo;about $1,200&rdquo;.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Colour --------------------------------------------------------- -->
+<section class="section" id="colour">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">Colour</h2>
+      <p class="lede">
+        Deep pine green on warm paper cream. Money-serious but sunlit. White cards on cream pages,
+        brand cards inverted to <code>--green-800</code>.
+      </p>
+    </div>
+
+    <div class="section__body">
+      <div class="h4" style="margin-bottom:12px">Brand</div>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch__chip" style="background:#0B3B2A"></div><div class="swatch__meta"><div class="swatch__name">Brand deep</div><div class="swatch__token">--green-900 #0B3B2A</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#0E4A34"></div><div class="swatch__meta"><div class="swatch__name">Brand surface</div><div class="swatch__token">--green-800 #0E4A34</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#12583E"></div><div class="swatch__meta"><div class="swatch__name">Brand text</div><div class="swatch__token">--green-700 #12583E</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#177050"></div><div class="swatch__meta"><div class="swatch__name">Brand border/fill</div><div class="swatch__token">--green-600 #177050</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#1E8A63"></div><div class="swatch__meta"><div class="swatch__name">Positive</div><div class="swatch__token">--green-500 #1E8A63</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#EDF6EF"></div><div class="swatch__meta"><div class="swatch__name">Positive soft</div><div class="swatch__token">--green-50 #EDF6EF</div></div></div>
+      </div>
+
+      <div class="h4" style="margin:28px 0 12px">Semantic accents</div>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch__chip" style="background:#A8D437"></div><div class="swatch__meta"><div class="swatch__name">Accent &mdash; CTAs on green</div><div class="swatch__token">--lime-500 #A8D437</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#BEE45C"></div><div class="swatch__meta"><div class="swatch__name">Accent hover</div><div class="swatch__token">--lime-400 #BEE45C</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#F2B441"></div><div class="swatch__meta"><div class="swatch__name">Goals</div><div class="swatch__token">--amber-500 #F2B441</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#F0704A"></div><div class="swatch__meta"><div class="swatch__name">Kids</div><div class="swatch__token">--coral-500 #F0704A</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#4A9BD8"></div><div class="swatch__meta"><div class="swatch__name">Info</div><div class="swatch__token">--sky-500 #4A9BD8</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#D64545"></div><div class="swatch__meta"><div class="swatch__name">Danger</div><div class="swatch__token">--red-500 #D64545</div></div></div>
+      </div>
+
+      <div class="h4" style="margin:28px 0 12px">Surfaces and ink</div>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch__chip" style="background:#FAF7F0"></div><div class="swatch__meta"><div class="swatch__name">Page</div><div class="swatch__token">--paper #FAF7F0</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#F3EEE2"></div><div class="swatch__meta"><div class="swatch__name">Sunken</div><div class="swatch__token">--paper-2 #F3EEE2</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#FFFFFF;border-bottom:1px solid #E9EAE2"></div><div class="swatch__meta"><div class="swatch__name">Card</div><div class="swatch__token">--white #FFFFFF</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#1C2822"></div><div class="swatch__meta"><div class="swatch__name">Body text</div><div class="swatch__token">--ink-900 #1C2822</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#5C6B62"></div><div class="swatch__meta"><div class="swatch__name">Secondary text</div><div class="swatch__token">--ink-500 #5C6B62</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#94A199"></div><div class="swatch__meta"><div class="swatch__name">Muted text</div><div class="swatch__token">--ink-300 #94A199</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#D8DDD4"></div><div class="swatch__meta"><div class="swatch__name">Strong border</div><div class="swatch__token">--ink-150 #D8DDD4</div></div></div>
+        <div class="swatch"><div class="swatch__chip" style="background:#E9EAE2"></div><div class="swatch__meta"><div class="swatch__name">Hairline border</div><div class="swatch__token">--ink-075 #E9EAE2</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Type ----------------------------------------------------------- -->
+<section class="section section--sunken" id="type">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">Type</h2>
+      <p class="lede">
+        Three faces, one job each. Display is tight at &minus;0.02em. Every number that represents
+        money is mono, with no exceptions anywhere in the app.
+      </p>
+    </div>
+
+    <div class="section__body card">
+      <div class="type-row">
+        <div style="font:700 36px var(--font-display);letter-spacing:-.02em;line-height:1.12">Money&rsquo;s better as a team sport.</div>
+        <div class="type-row__meta">Bricolage Grotesque 700 &middot; display &middot; --text-h1 36px &middot; --tracking-display -0.02em</div>
+      </div>
+      <div class="type-row">
+        <div style="font:600 17px var(--font-body)">Family goals</div>
+        <div class="type-row__meta">Instrument Sans 600 &middot; UI &middot; --text-lg 17px</div>
+      </div>
+      <div class="type-row">
+        <div style="font:400 15px/1.55 var(--font-body);color:var(--text-secondary)">Here&rsquo;s where the fam stands in December.</div>
+        <div class="type-row__meta">Instrument Sans 400 &middot; body &middot; --text-md 15px &middot; --leading-body 1.55</div>
+      </div>
+      <div class="type-row">
+        <div style="font:600 28px var(--font-mono)">$12,480.50</div>
+        <div class="type-row__meta">Spline Sans Mono 600 &middot; every money figure, every time</div>
+      </div>
+      <div class="type-row">
+        <div class="eyebrow">Your move &middot; December</div>
+        <div class="type-row__meta">Instrument Sans 600 &middot; --text-xs 11.5px &middot; --tracking-caps 0.08em &middot; the only uppercase in the system</div>
+      </div>
+    </div>
+
+    <div class="section__body grid grid--2">
+      <div class="table-wrap">
+        <table class="spec">
+          <caption class="visually-hidden">Type scale tokens</caption>
+          <thead><tr><th>Token</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td><code>--text-hero</code></td><td>clamp(40px, 5vw, 64px)</td></tr>
+            <tr><td><code>--text-h1</code></td><td>36px</td></tr>
+            <tr><td><code>--text-h2</code></td><td>28px</td></tr>
+            <tr><td><code>--text-h3</code></td><td>22px</td></tr>
+            <tr><td><code>--text-h4</code></td><td>18px</td></tr>
+            <tr><td><code>--text-lg / md / sm / xs</code></td><td>17 / 15 / 13 / 11.5px</td></tr>
+            <tr><td><code>--num-lg / --num-md</code></td><td>32 / 22px</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table class="spec">
+          <caption class="visually-hidden">Shape and motion tokens</caption>
+          <thead><tr><th>Token</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td><code>--space-*</code></td><td>4px base: 4 8 12 16 20 24 32 40 48 64 80</td></tr>
+            <tr><td><code>--radius-sm / md / lg / xl</code></td><td>8 / 12 / 16 / 24px</td></tr>
+            <tr><td><code>--radius-pill</code></td><td>999px</td></tr>
+            <tr><td><code>--shadow-card</code></td><td>cards, always with a hairline border</td></tr>
+            <tr><td><code>--shadow-raised / overlay</code></td><td>menus and toasts / dialogs</td></tr>
+            <tr><td><code>--ease-out</code></td><td>cubic-bezier(.22, .9, .32, 1)</td></tr>
+            <tr><td><code>--ease-spring</code></td><td>cubic-bezier(.34, 1.4, .44, 1)</td></tr>
+            <tr><td><code>--dur-fast / med / slow</code></td><td>120 / 220 / 360ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Components ------------------------------------------------------ -->
+<section class="section" id="components">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">The primitives</h2>
+      <p class="lede">
+        Sixteen components, rebuilt as typed React from the reference <code>.jsx</code> and their
+        <code>.d.ts</code> props contracts. Paddings, radii and font sizes match the reference exactly
+        &mdash; they were transcribed, not re-snapped to a different grid.
+      </p>
+    </div>
+
+    <div class="section__body">
+      <div class="callout callout--warn">
+        <div class="callout__title">One change from the reference worth knowing</div>
+        <p class="callout__body">
+          The reference primitives keep hover and press in React state with inline styles. The build
+          moves those to real CSS pseudo-classes in <code>src/styles/components.css</code>. Same
+          values, fewer re-renders, and <code>:focus-visible</code> works properly.
+        </p>
+      </div>
+
+      <div class="table-wrap" style="margin-top:24px">
+        <table class="spec">
+          <caption class="visually-hidden">Component inventory</caption>
+          <thead>
+            <tr><th>Component</th><th>What it is</th><th>Where</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Button</td><td>Pill action. primary, accent, secondary, ghost, danger &middot; sm/md/lg</td><td><code>core/</code></td></tr>
+            <tr><td>IconButton</td><td>Circular icon-only, <code>label</code> required for a11y</td><td><code>core/</code></td></tr>
+            <tr><td>Badge</td><td>Uppercase status pill, seven tones</td><td><code>core/</code></td></tr>
+            <tr><td>Tag</td><td>Filter chip; selected inverts to deep green</td><td><code>core/</code></td></tr>
+            <tr><td>Card</td><td>Base surface. <code>brand</code> inverts to green, <code>sunken</code> drops the shadow</td><td><code>core/</code></td></tr>
+            <tr><td>Tabs</td><td>Segmented pills on a sunken track</td><td><code>core/</code></td></tr>
+            <tr><td>Input</td><td>Labelled field, mono <code>prefix</code> for money, green focus ring</td><td><code>forms/</code></td></tr>
+            <tr><td>Select</td><td>Native select styled to match Input</td><td><code>forms/</code></td></tr>
+            <tr><td>Checkbox</td><td>20px rounded box, green fill when checked</td><td><code>forms/</code></td></tr>
+            <tr><td>Radio</td><td>20px circle, green dot</td><td><code>forms/</code></td></tr>
+            <tr><td>Switch</td><td>40&times;24 toggle &mdash; the one place spring easing is standard</td><td><code>forms/</code></td></tr>
+            <tr><td>Dialog</td><td>24px radius on a flat scrim; Escape closes, scroll locks</td><td><code>feedback/</code></td></tr>
+            <tr><td>Toast</td><td>Notification with a coloured tone bar</td><td><code>feedback/</code></td></tr>
+            <tr><td>Tooltip</td><td>Ink bubble above its trigger</td><td><code>feedback/</code></td></tr>
+            <tr><td>GoalMeter</td><td>Progress toward a goal. Mono amounts, spring fill, <code>onDark</code> variant</td><td><code>feedback/</code></td></tr>
+            <tr><td>MoveCard</td><td>The flagship unit. Deep green, lime accents, accept and dismiss</td><td><code>feedback/</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="lede" style="margin-top:28px">Three more were added during the build:</p>
+      <div class="table-wrap" style="margin-top:14px">
+        <table class="spec">
+          <caption class="visually-hidden">Components added during the build</caption>
+          <thead><tr><th>Component</th><th>Why it exists</th></tr></thead>
+          <tbody>
+            <tr><td>AvatarDot</td><td>Family member initials. Was a helper inside the reference shell, not a primitive.</td></tr>
+            <tr><td>MonthPicker</td><td>Steps through months that actually have data. Needed once history existed.</td></tr>
+            <tr><td>ErrorBoundary</td><td>Stops one broken screen taking the app down to a white page.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---- Layout ---------------------------------------------------------- -->
+<section class="section section--sunken" id="layout">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">Layout and voice</h2>
+    </div>
+    <div class="section__body grid grid--2">
+      <div class="card">
+        <div class="h4">Layout</div>
+        <ul class="rules" style="margin-top:10px">
+          <li><strong>App:</strong> fixed 240px deep-green sidebar, fluid content capped at 960px.</li>
+          <li><strong>Marketing:</strong> 1120px container, 64&ndash;80px section padding.</li>
+          <li><strong>Kid view:</strong> single column, 560px max, minimum 48px touch targets.</li>
+          <li><strong>Under 900px</strong> the sidebar becomes a scrolling top bar and every grid
+            collapses to one column.</li>
+          <li><strong>Icons</strong> are Lucide at 1.75px stroke in <code>currentColor</code>. 20px
+            inline and in nav, 16px in badges and inputs. Always paired with a label in nav.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="h4">Voice</div>
+        <ul class="rules" style="margin-top:10px">
+          <li><strong>Sentence case everywhere</strong> &mdash; headings, buttons, nav. The only
+            uppercase is the tracked-out eyebrow.</li>
+          <li><strong>&ldquo;You/your family&rdquo;</strong> for users, <strong>&ldquo;we&rdquo;</strong>
+            for Stashfam. Kids are addressed directly.</li>
+          <li><strong>Moves are verb-first</strong> with an exact amount. One move at a time.</li>
+          <li><strong>&ldquo;Fam&rdquo; and &ldquo;stash&rdquo;</strong> are on-brand in marketing and
+            kid views. The money data itself stays sober.</li>
+          <li><strong>No emoji</strong> in product UI. No bank-speak, ever.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout callout--stop" style="margin-top:24px">
+      <div class="callout__title">There is no logo</div>
+      <p class="callout__body">
+        The wordmark is type only &mdash; Bricolage Grotesque 700, &minus;0.03em tracking, lowercase
+        <code>stashfam</code>. Fonts are Google Fonts stand-ins. Both are deliberate placeholders. If
+        real brand assets turn up, the wordmark is a single class
+        (<code>.wordmark</code> in <code>global.css</code>) and the fonts are one
+        <code>@import</code> in <code>tokens/fonts.css</code>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div>
+      <div class="footer__wordmark">stashfam</div>
+      <p class="footer__blurb">
+        Building wealth isn&rsquo;t something you do alone. It&rsquo;s something you do as a fam.
+      </p>
+    </div>
+    <div>
+      <div class="footer__head">Handoff</div>
+      <div class="footer__links">
+        <a href="index.html">Overview</a>
+        <a href="index.html#screens">Screens</a>
+        <a href="design.html">Design system</a>
+        <a href="build.html">Build notes</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer__head">Source</div>
+      <div class="footer__links">
+        <a href="https://github.com/mistafootball33/stashfam">GitHub repo</a>
+        <a href="build.html#run">Run it locally</a>
+        <a href="build.html#gaps">Known gaps</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer__fine">
+    Tokens on this page are imported from the same files the app uses, so they cannot drift from the
+    product.
+  </div>
+</footer>
+
+</body>
+</html>

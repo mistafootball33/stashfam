@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { monthKey, shiftMonthKey } from '../lib/dates';
+import { goalOutlook } from '../lib/selectors';
 import {
   billsPaidThisMonth,
   cashFlow,
@@ -80,4 +81,39 @@ describe('the two months before it have real data', () => {
     expect(data.moves.find((m) => m.monthKey === before)?.status).toBe('accepted');
     expect(data.moves.find((m) => m.monthKey === last)?.status).toBe('dismissed');
   });
+});
+
+/**
+ * The seed is dated relative to whenever it is opened, so a demo shown in
+ * December has to read the same as one shown in August. This is the test that
+ * would have caught the vacation goal quietly flipping to "behind" four months
+ * after it was written.
+ */
+describe('the demo holds up whatever month it is opened in', () => {
+  afterEach(() => vi.useRealTimers());
+
+  const months = [
+    '2027-01-15', '2027-03-02', '2027-06-20', '2027-08-09', '2027-10-31', '2027-12-28',
+  ];
+
+  for (const day of months) {
+    it(`still reconciles on ${day}`, () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(`${day}T10:00:00`));
+
+      const data = createSeedData();
+      const key = monthKey();
+      const ledger = stashTransactions(data.transactions, data.accounts);
+
+      expect(spentThisMonth(ledger, key)).toBe(2914);
+      expect(stashChangeThisMonth(ledger, key)).toBe(340);
+      expect(familyStash(data.accounts)).toBe(12480.5);
+
+      // The headline goal is never allowed to open looking behind.
+      const vacation = data.goals.find((g) => g.id === 'g-vacation')!;
+      const outlook = goalOutlook(vacation, ledger, key);
+      expect(outlook.onTrack).toBe(true);
+      expect(outlook.eta).toBe('On track for June');
+    });
+  }
 });

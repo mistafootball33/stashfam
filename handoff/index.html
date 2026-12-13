@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stashfam — family money, together</title>
+<meta name="description" content="Stashfam helps families take control of money together. Parents get the full picture, kids get a view built for their age, and every family gets one concrete move a month.">
+<meta property="og:title" content="Stashfam — family money, together">
+<meta property="og:description" content="One shared picture of your family's money, one smart move a month, and kids who grow up knowing what to do with a dollar.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/handoff.css">
+</head>
+<body>
+
+<!-- ====================================================================
+     NAV
+     ==================================================================== -->
+<header class="nav">
+  <div class="nav__inner">
+    <a class="nav__wordmark" href="index.html">stashfam</a>
+    <nav class="nav__links" aria-label="Handoff">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="index.html#screens">Screens</a>
+      <a href="design.html">Design system</a>
+      <a href="build.html">Build notes</a>
+    </nav>
+    <div class="nav__actions">
+      <!-- Swap this for the deployed app URL once it is hosted. See README. -->
+      <a class="btn btn--secondary btn--sm" href="https://github.com/mistafootball33/stashfam">Repo</a>
+      <a class="btn btn--primary btn--sm" href="build.html#run">Run it</a>
+    </div>
+  </div>
+</header>
+
+<!-- ====================================================================
+     HERO
+     ==================================================================== -->
+<section class="hero">
+  <div class="hero__inner">
+    <div>
+      <div class="eyebrow eyebrow--on-brand">Family money, together</div>
+      <h1 class="h1" style="margin-top:14px">Money&rsquo;s better as a team sport.</h1>
+      <p class="hero__blurb">
+        One shared picture of your family&rsquo;s money, one smart move a month, and kids who grow up
+        knowing what to do with a dollar.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--accent btn--lg" href="#screens">See every screen</a>
+        <a class="btn btn--ghost-brand btn--lg" href="build.html">Read the build notes</a>
+      </div>
+      <dl class="hero__meta">
+        <div>
+          <dt>Screens</dt>
+          <dd>11</dd>
+        </div>
+        <div>
+          <dt>Components</dt>
+          <dd>16</dd>
+        </div>
+        <div>
+          <dt>Tests</dt>
+          <dd>60</dd>
+        </div>
+        <div>
+          <dt>Backend</dt>
+          <dd>None</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="move">
+      <div class="move__eyebrow">Your move &middot; December</div>
+      <div class="move__headline">Shift $120 to the vacation fund</div>
+      <div class="move__detail">
+        You&rsquo;re ahead on groceries &mdash; this keeps the vacation fund on schedule for June.
+      </div>
+      <div class="move__foot">
+        <span class="move__amount">$120</span>
+        <span class="move__spacer"></span>
+        <span class="btn btn--ghost-brand btn--sm">Not now</span>
+        <span class="btn btn--accent btn--sm">Make this move</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================
+     WHAT IT DOES
+     ==================================================================== -->
+<section class="section" id="what">
+  <div class="wrap">
+    <div class="section__head center" style="margin:0 auto">
+      <h2 class="h2">Built for the whole fam</h2>
+      <p class="lede">
+        Parents get clarity. Kids get their first real money lessons. Everyone sees the same bar fill up.
+      </p>
+    </div>
+
+    <div class="section__body grid grid--3">
+      <div class="card">
+        <span class="icon-circle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </span>
+        <div class="feature__title">Your move, every month</div>
+        <p class="feature__body">
+          A rules engine watches the whole picture and hands you one concrete next step with an exact
+          dollar amount. Not a dashboard to decode &mdash; a move to make.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="icon-circle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <div class="feature__title">One family, one picture</div>
+        <p class="feature__body">
+          Shared accounts, a budget everyone is spending against, and bills that are either paid or
+          they aren&rsquo;t. Parent-level clarity, from allowance to emergency fund.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="icon-circle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
+        </span>
+        <div class="feature__title">Kids get their own view</div>
+        <p class="feature__body">
+          Their stash, their goal, jobs that pay, and a lesson. Nothing lands in a kid&rsquo;s stash
+          until a parent approves it, and the view changes with their age.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================
+     THE MOVE
+     ==================================================================== -->
+<section class="section section--brand" id="move">
+  <div class="wrap">
+    <div class="grid grid--2" style="gap:48px;align-items:center">
+      <div>
+        <div class="eyebrow eyebrow--on-brand">The flagship pattern</div>
+        <h2 class="h2" style="margin-top:14px">One move a month. That&rsquo;s it.</h2>
+        <p class="lede" style="margin-top:16px">
+          A budget you have to decode is a budget you stop opening. Each month Stashfam hands the
+          family one step, verb-first, with an exact amount. Make it and you&rsquo;re done.
+        </p>
+        <p class="lede" style="margin-top:14px">
+          Seven rules run in priority order and the first one that fires wins. Every move says what
+          accepting it actually does &mdash; fund a goal, shift money between accounts, or lower a
+          category&rsquo;s plan. There is no such thing here as a move that looks actionable and isn&rsquo;t.
+        </p>
+        <div class="row" style="margin-top:26px">
+          <a class="btn btn--accent" href="build.html#engine">How the engine decides</a>
+        </div>
+      </div>
+
+      <div class="card" style="color:var(--text-body)">
+        <div class="eyebrow">Worked example &middot; the seeded family</div>
+        <dl class="kv" style="margin-top:14px">
+          <dt>Groceries planned</dt><dd class="money">$860.00</dd>
+          <dt>Groceries actual</dt><dd class="money">$742.18</dd>
+          <dt>Under by</dt><dd class="money">$117.82</dd>
+          <dt>Rounded to</dt><dd class="money">$120</dd>
+          <dt>Goal chosen</dt><dd>Summer vacation &mdash; nearest family goal still short</dd>
+          <dt>The move</dt><dd><strong>Shift $120 to the vacation fund</strong></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================
+     SCREENS
+     ==================================================================== -->
+<section class="section" id="screens">
+  <div class="wrap">
+    <div class="section__head">
+      <div class="eyebrow">Every screen</div>
+      <h2 class="h2" style="margin-top:12px">What&rsquo;s in the build</h2>
+      <p class="lede">
+        Captured from the running app with the seeded Rivera family. Every figure on these screens is
+        computed from the ledger, not hardcoded.
+      </p>
+    </div>
+
+    <div class="section__body shots">
+      <figure class="shot">
+        <img src="assets/img/dashboard.webp" alt="The Stashfam family dashboard showing the monthly move, stat cards and recent activity." width="1680" height="1128" loading="lazy">
+        <figcaption>
+          <div class="shot__title">Family dashboard</div>
+          <p class="shot__note">
+            The greeting, the month&rsquo;s move, anything waiting on a parent, three stat cards, family
+            goals with computed ETAs, and the activity feed. Kid-stash activity is deliberately kept
+            out of the family feed.
+          </p>
+        </figcaption>
+      </figure>
+
+      <div class="shots shots--2">
+        <figure class="shot">
+          <img src="assets/img/goals.webp" alt="The goals screen with four goal cards showing progress bars." width="1680" height="878" loading="lazy">
+          <figcaption>
+            <div class="shot__title">Goals</div>
+            <p class="shot__note">
+              Family and kid goals, each with an owner, a progress meter and an ETA worked out from
+              three months of real funding pace. Create, edit, fund and close.
+            </p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/img/budget.webp" alt="The budget screen with money in, money out, a category tracker and a bills list." width="1680" height="1266" loading="lazy">
+          <figcaption>
+            <div class="shot__title">Budget</div>
+            <p class="shot__note">
+              Money in against money out, split into bills and everyday. A category plan edited inline,
+              and the recurring bills with whether each has landed yet.
+            </p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/img/accounts.webp" alt="The accounts screen with account cards and a filterable transaction ledger." width="1680" height="1103" loading="lazy">
+          <figcaption>
+            <div class="shot__title">Accounts</div>
+            <p class="shot__note">
+              Every account and every entry that moved through it. Record money in or out, transfer
+              between accounts, filter by account, step back through months.
+            </p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/img/family.webp" alt="The family screen with an approval queue, kids, jobs and parents." width="1680" height="1354" loading="lazy">
+          <figcaption>
+            <div class="shot__title">Family</div>
+            <p class="shot__note">
+              Add and edit everyone, set jobs and allowance per kid, and approve what kids claim.
+              A job pays only once a parent says so.
+            </p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/img/kid.webp" alt="Maya's kid view showing her stash, her bike goal and ways to earn." width="1680" height="878" loading="lazy">
+          <figcaption>
+            <div class="shot__title">Kid view</div>
+            <p class="shot__note">
+              Coral-accented, single column, 48px touch targets. Under 9 loses the percentages and
+              gets bigger targets; 14 and up gains the funding math and their own ledger.
+            </p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/img/report.webp" alt="The printable monthly report with a branded header and spending breakdown." width="1680" height="1354" loading="lazy">
+          <figcaption>
+            <div class="shot__title">Monthly report</div>
+            <p class="shot__note">
+              A branded document that prints properly &mdash; sidebar gone, header inverted, bars kept
+              with <code>print-color-adjust</code>. Save as PDF straight from the browser.
+            </p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/img/marketing.webp" alt="The in-app marketing homepage with hero, feature cards and pricing." width="1680" height="1103" loading="lazy">
+          <figcaption>
+            <div class="shot__title">Marketing homepage</div>
+            <p class="shot__note">
+              Ships inside the app at <code>/</code> &mdash; hero, three feature cards and the three-tier
+              pricing table with a monthly/yearly toggle.
+            </p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/img/designsys.webp" alt="The in-app design system specimen page showing every primitive." width="1680" height="1229" loading="lazy">
+          <figcaption>
+            <div class="shot__title">Design system specimen</div>
+            <p class="shot__note">
+              Live at <code>/design-system</code>. Every primitive in one place, to check against the
+              spec cards in <code>design_reference/components/</code>.
+            </p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================
+     PRICING
+     ==================================================================== -->
+<section class="section section--sunken" id="pricing">
+  <div class="wrap">
+    <div class="section__head center" style="margin:0 auto">
+      <h2 class="h2">Pick your plan</h2>
+      <p class="lede">Three tiers. Every one comes with your move of the month.</p>
+    </div>
+
+    <div class="section__body grid grid--3" style="align-items:stretch">
+      <div class="card" style="display:flex;flex-direction:column">
+        <div class="row" style="gap:10px">
+          <span class="h3">Sprout</span>
+        </div>
+        <div class="feature__body" style="margin-top:2px">Get the fam started</div>
+        <div class="row" style="margin-top:16px;align-items:baseline;gap:6px">
+          <span class="money" style="font-size:38px;font-weight:600">$5</span>
+          <span class="feature__body" style="margin:0">/ month</span>
+        </div>
+        <ul class="ticks" style="margin-top:14px;flex:1">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Shared family view</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>2 family goals</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>1 kid stash</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Monthly move</li>
+        </ul>
+      </div>
+
+      <div class="card card--brand" style="display:flex;flex-direction:column;box-shadow:var(--shadow-raised)">
+        <div class="row" style="gap:10px">
+          <span class="h3">Grove</span>
+          <span class="badge" style="background:var(--lime-500);color:var(--ink-900)">Most popular</span>
+        </div>
+        <div class="feature__body" style="margin-top:2px;color:rgba(244,249,241,.7)">The full family system</div>
+        <div class="row" style="margin-top:16px;align-items:baseline;gap:6px">
+          <span class="money" style="font-size:38px;font-weight:600">$12</span>
+          <span class="feature__body" style="margin:0;color:rgba(244,249,241,.7)">/ month</span>
+        </div>
+        <ul class="ticks" style="margin-top:14px;flex:1">
+          <li style="color:rgba(244,249,241,.88)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--lime-400)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Everything in Sprout</li>
+          <li style="color:rgba(244,249,241,.88)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--lime-400)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Unlimited goals</li>
+          <li style="color:rgba(244,249,241,.88)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--lime-400)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Kid views for everyone</li>
+          <li style="color:rgba(244,249,241,.88)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--lime-400)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Auto-moves &amp; spare change</li>
+          <li style="color:rgba(244,249,241,.88)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--lime-400)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Money lessons</li>
+        </ul>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column">
+        <div class="row" style="gap:10px">
+          <span class="h3">Orchard</span>
+        </div>
+        <div class="feature__body" style="margin-top:2px">For bigger plans</div>
+        <div class="row" style="margin-top:16px;align-items:baseline;gap:6px">
+          <span class="money" style="font-size:38px;font-weight:600">$24</span>
+          <span class="feature__body" style="margin:0">/ month</span>
+        </div>
+        <ul class="ticks" style="margin-top:14px;flex:1">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Everything in Grove</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Investing guidance</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Multi-household</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Priority support</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="shot__note center" style="margin-top:22px">
+      Tier names and prices are placeholders from the design handoff. No billing is wired up.
+    </p>
+  </div>
+</section>
+
+<!-- ====================================================================
+     HANDOFF
+     ==================================================================== -->
+<section class="section" id="handoff">
+  <div class="wrap">
+    <div class="section__head">
+      <div class="eyebrow">For whoever picks this up</div>
+      <h2 class="h2" style="margin-top:12px">This page is also the handoff</h2>
+      <p class="lede">
+        Everything needed to run, extend or rebrand Stashfam is in the next two pages. Read the design
+        system before touching UI, and the build notes before touching money.
+      </p>
+    </div>
+
+    <div class="section__body grid grid--3">
+      <a class="card" href="design.html" style="text-decoration:none;color:inherit;display:block">
+        <div class="badge badge--goal">Design</div>
+        <div class="feature__title">Design system</div>
+        <p class="feature__body">
+          Tokens, type scale, the 16 primitives, and the rules that are not up for negotiation. Taken
+          straight from <code>design_reference/</code>.
+        </p>
+        <div class="row" style="margin-top:16px;color:var(--text-brand);font-weight:600;font-size:15px">
+          Open <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+      </a>
+
+      <a class="card" href="build.html" style="text-decoration:none;color:inherit;display:block">
+        <div class="badge badge--info">Engineering</div>
+        <div class="feature__title">Build notes</div>
+        <p class="feature__body">
+          Stack, how to run it, the data model, the money invariants that will bite you, the move
+          engine, the test suite, and what isn&rsquo;t done.
+        </p>
+        <div class="row" style="margin-top:16px;color:var(--text-brand);font-weight:600;font-size:15px">
+          Open <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+      </a>
+
+      <a class="card" href="https://github.com/mistafootball33/stashfam" style="text-decoration:none;color:inherit;display:block">
+        <div class="badge badge--neutral">Source</div>
+        <div class="feature__title">The repository</div>
+        <p class="feature__body">
+          Private on GitHub. The app, the original design reference bundle, the test suite, and this
+          handoff site all live in one repo.
+        </p>
+        <div class="row" style="margin-top:16px;color:var(--text-brand);font-weight:600;font-size:15px">
+          Open <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/></svg>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================
+     STATUS
+     ==================================================================== -->
+<section class="section section--sunken" id="status">
+  <div class="wrap wrap--narrow">
+    <div class="section__head">
+      <div class="eyebrow">Straight answer</div>
+      <h2 class="h2" style="margin-top:12px">What&rsquo;s real and what isn&rsquo;t</h2>
+      <p class="lede">
+        Everything below is the state of the build as it stands. Nothing here is aspirational.
+      </p>
+    </div>
+
+    <div class="section__body card" style="padding:8px 24px">
+      <ul class="status">
+        <li>
+          <span class="badge badge--positive">Working</span>
+          <span class="status__text">
+            <span class="status__title">The whole product loop</span>
+            <span class="status__note">Sign in, goals, budget, bills, accounts and transactions, the family and kid views, chore approval, allowance, the monthly move, and a printable report. Every balance updates for real.</span>
+          </span>
+        </li>
+        <li>
+          <span class="badge badge--positive">Working</span>
+          <span class="status__text">
+            <span class="status__title">Cross-tab sync</span>
+            <span class="status__note">Two tabs in the same browser stay in step. Accept a move in one and the other updates without a reload.</span>
+          </span>
+        </li>
+        <li>
+          <span class="badge badge--goal">Demo only</span>
+          <span class="status__text">
+            <span class="status__title">Accounts and passwords</span>
+            <span class="status__note">Auth is email and password checked against localStorage, stored in the clear. Fine for a demo, nowhere near shippable. No reset flow, no sessions, no hashing.</span>
+          </span>
+        </li>
+        <li>
+          <span class="badge badge--goal">Demo only</span>
+          <span class="status__text">
+            <span class="status__title">The data</span>
+            <span class="status__note">Seeded with the Rivera family and two months of history behind them. Clear the browser and it reseeds. Settings has a backup download and restore so nothing has to be lost.</span>
+          </span>
+        </li>
+        <li>
+          <span class="badge badge--danger">Not built</span>
+          <span class="status__text">
+            <span class="status__title">A server, so multi-device</span>
+            <span class="status__note">Data never leaves the browser, so two parents on two devices are two unrelated families. The persistence interface is where a server plugs in &mdash; see the build notes.</span>
+          </span>
+        </li>
+        <li>
+          <span class="badge badge--danger">Not built</span>
+          <span class="status__text">
+            <span class="status__title">Bank connections and billing</span>
+            <span class="status__note">Transactions are entered by hand. No aggregator, no CSV import, no payment processing behind the pricing table.</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================
+     FOOTER
+     ==================================================================== -->
+<footer class="footer">
+  <div class="footer__inner">
+    <div>
+      <div class="footer__wordmark">stashfam</div>
+      <p class="footer__blurb">
+        Building wealth isn&rsquo;t something you do alone. It&rsquo;s something you do as a fam.
+      </p>
+    </div>
+    <div>
+      <div class="footer__head">Handoff</div>
+      <div class="footer__links">
+        <a href="index.html">Overview</a>
+        <a href="index.html#screens">Screens</a>
+        <a href="design.html">Design system</a>
+        <a href="build.html">Build notes</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer__head">Source</div>
+      <div class="footer__links">
+        <a href="https://github.com/mistafootball33/stashfam">GitHub repo</a>
+        <a href="build.html#run">Run it locally</a>
+        <a href="build.html#gaps">Known gaps</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer__fine">
+    Stashfam is a demo build. Fonts are Google Fonts stand-ins and the wordmark is type-only &mdash;
+    both deliberate until real brand assets exist.
+  </div>
+</footer>
+
+</body>
+</html>

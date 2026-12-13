@@ -70,9 +70,15 @@ function allowance(back: number, day: number, kid: string, stash: string, amount
   ];
 }
 
-/** The June the family is aiming at — always far enough out to still be reachable. */
+/**
+ * The June the family is aiming at. Always at least nine months out, so the
+ * seeded vacation goal reads "on track" whatever month the demo is opened in —
+ * picking the literal next June makes it look behind for half the year.
+ */
 function nextJune(today: Date): string {
-  const year = today.getMonth() >= 7 ? today.getFullYear() + 1 : today.getFullYear();
+  const JUNE = 5;
+  let year = today.getFullYear();
+  while ((year - today.getFullYear()) * 12 + (JUNE - today.getMonth()) < 9) year += 1;
   return `${year}-06-01`;
 }
 

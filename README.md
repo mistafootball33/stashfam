@@ -8,6 +8,10 @@ Built from the design system in [`design_reference/`](design_reference), which i
 ground truth for every visual decision. Read
 [`design_reference/brand_readme.md`](design_reference/brand_readme.md) before touching UI code.
 
+**Start with [`handoff/`](handoff/)** — the product site and the handoff, same thing. Open
+`handoff/index.html` in a browser: what Stashfam is and every screen, then the design system,
+then these build notes with the parts that will bite you. No build step.
+
 ## Run it
 
 ```bash

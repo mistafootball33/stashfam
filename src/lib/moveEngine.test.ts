@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { monthKey } from './dates';
+import { monthKey, shiftMonthKey } from './dates';
 import { fundName, suggestMove } from './moveEngine';
 import { goalOutlook, stashTransactions } from './selectors';
 import { createSeedData } from '../state/seed';
@@ -123,7 +123,8 @@ describe('goal outlooks', () => {
   });
 
   it('flags a dated goal that is not getting enough', () => {
-    const goal = { ...find('g-vacation'), targetDate: `${new Date().getFullYear()}-12-01` };
+    // Four months out: $760 left needs $190 a month, well above the $96.67 pace.
+    const goal = { ...find('g-vacation'), targetDate: `${shiftMonthKey(key, 4)}-01` };
     const outlook = goalOutlook(goal, ledger, key);
     expect(outlook.onTrack).toBe(false);
     expect(outlook.eta).toMatch(/^Behind — needs \$\d+ a month$/);
